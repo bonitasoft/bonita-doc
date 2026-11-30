@@ -62,6 +62,7 @@ See xref:process:messaging.adoc[Email Connector documentation] for more informat
 * BPA-1056 - TokenValidatorFilter copies each multipart body it checks to a temporary file, and only FileUploadServlet deletes it
 * BPA-1059 - FileUploadServlet leaves a copy of each uploaded file part above 10 KB in the Tomcat temp folder (upload_*.tmp), not deleted before garbage collection
 ** BPA-1060 - PageUploadServlet keeps the uploaded page in a servlet field and a failed upload leaves it on disk until the JVM stops
+
 ==== SAML: identity provider issuer check
 
 * Bonita now only accepts the SAML responses and logout requests whose `Issuer` is the ID `entityID` configured in
