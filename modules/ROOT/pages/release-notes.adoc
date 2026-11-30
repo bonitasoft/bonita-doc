@@ -106,7 +106,7 @@ Several REST resources were added to support the Task Delegation feature:
 
 == Bug fixes
 
-=== Fixes in Bonita 2026.2-u5 (2026-11-27)
+=== Fixes in Bonita 2026.2-u5 (2026-11-28)
 
 * BPA-687 - NullPointerException in BusinessDataController.getBusinessDataByQuery when a parameterless BDM query is called while DEBUG logging is enabled for org.bonitasoft
 * BPA-867 - Large exception at connector execution generates error
