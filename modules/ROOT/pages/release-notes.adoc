@@ -82,6 +82,43 @@ Note that this new API is now also available in the Community edition and provid
 
 == Bug fixes
 
+=== Fixes in Bonita 2024.3-u14 (TBD)
+
+==== OIDC: access token and session cookie
+
+* A REST API request sent with an access token in the `Authorization` header now runs as the user of this token, even
+when it also sends a session cookie. Before, when the session of the cookie was logged in to Bonita, the request ran as
+the user of this session, whoever the access token named. A session logged in for another user is now ended, for every
+client that uses it. See xref:identity:single-sign-on-with-oidc.adoc#bearer-precedence[Access token and session cookie].
+* A request with an invalid or expired access token is now refused (401) even when it also sends the cookie of a valid
+session. The access token is verified on each request: with opaque access tokens, each request calls the UserInfo
+endpoint of the identity provider.
+* Clients that send the access tokens of several users with a single cookie store (gateways, backends) should stop
+sending cookies to Bonita, or set the new property `oidc.bearer.session.persistent` to `false` in
+`authenticationManager-config.properties`. The new property `oidc.bearer.precedence`, set to `false`, restores the
+former behavior (not recommended).
+* A write request sent with an access token and the cookie of a session logged in to the platform, or of a session
+logged in to Bonita when `oidc.bearer.precedence` is `false`, now needs the `X-Bonita-API-Token` header, like any other
+request of that session.
+
+==== OIDC: access tokens in URLs
+
+* An access token passed in the `access_token` query parameter of a URL is now ignored unless `keycloak-oidc.json` sets
+`ignore-oauth-query-parameter` to `false` (not recommended). Send the access token in the `Authorization` header.
+
+==== OIDC: cross-origin requests
+
+* When `cors-allowed-origins` is not set in `keycloak-oidc.json` (the default), Bonita now refuses the cross-origin
+requests that use the session cookie of the user logged in to Bonita in the browser, unless the `allowed-origins` claim
+of the access token of this session lists their origin. Cross-origin requests that send their own access token are
+still accepted, unless they also send the cookie of a session logged in for another user. Bonita logs a warning naming
+the origin of the first refused request of each origin. See
+xref:identity:single-sign-on-with-oidc.adoc#cors-without-allowed-origins[CORS].
+* Before updating, if pages of other origins call the Bonita REST API with the session cookie (with opaque access
+tokens, or with JWT access tokens without an `allowed-origins` claim), list their origins in `cors-allowed-origins`.
+* Requests with the `Origin: null` header (sent by sandboxed pages, for example) no longer get CORS headers.
+* Bonita logs a warning when `cors-allowed-origins` contains `*`.
+
 === Fixes in Bonita 2024.3-u13 (2026-11-27)
 
 * BPA-1056 - TokenValidatorFilter copies each multipart body it checks to a temporary file, and only FileUploadServlet deletes it

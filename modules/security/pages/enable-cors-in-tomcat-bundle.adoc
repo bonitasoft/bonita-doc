@@ -81,10 +81,12 @@ For more information visit the https://tomcat.apache.org/tomcat-9.0-doc/config/f
 
 === Choose cookies SameSite Policy
 
-With Bonita server's default configuration, cookies will be automatically passed with a same-site request, or a cross-site top-level navigation with a "safe" HTTP method (GET/HEAD/OPTIONS). This behavior is related to the https://blog.chromium.org/2020/02/samesite-cookie-changes-in-february.html[standard cookie policy rules] enforced by recent web browser versions.
+With Bonita server's default configuration (sameSiteCookies "lax"), cookies will be automatically passed with a same-site request, or a cross-site top-level navigation with a "safe" HTTP method (GET/HEAD/OPTIONS). This behavior is related to the https://blog.chromium.org/2020/02/samesite-cookie-changes-in-february.html[standard cookie policy rules] enforced by recent web browser versions.
+A same-site request is a request sent by a page with the same scheme and the same registrable domain as the Bonita server (for example a page of `+https://app.example.com+` calling `+https://bonita.example.com+`): it gets the cookies whatever its HTTP method. The requests sent by the scripts (`fetch`, `XMLHttpRequest`) of a page of another site never get them, whatever their HTTP method, `GET` included.
 
-If you want to perform "unsafe" CORS requests (which means performing a POST/PUT/DELETE request)
+If pages of another site need to call the REST API with the session cookie,
 you will need to modify the tomcat `conf/context.xml` file, to set sameSiteCookies to "none" instead of "lax".
+Pages that call the REST API with an OIDC access token in the `Authorization` header do not need the session cookie, so they do not need this change.
 
 [source,xml]
 ----
@@ -98,6 +100,8 @@ you will need to modify the tomcat `conf/context.xml` file, to set sameSiteCooki
 ====
 Using sameSiteCookies="none" will also force you to use xref:ROOT:ssl.adoc[secure HTTP (HTTPS) on your Bonita server]. +
 For more information regarding this constraint, see https://blog.chromium.org/2019/10/developers-get-ready-for-new.html[here].
+
+With sameSiteCookies="none", browsers send the session cookie with the requests of the pages of any site. Only use it with the list of the origins of your trusted pages in `cors.allowed.origins` (or in `cors-allowed-origins` with xref:identity:single-sign-on-with-oidc.adoc#_cors[OpenID Connect]), never `*`.
 ====
 
 == HTML Example test page
