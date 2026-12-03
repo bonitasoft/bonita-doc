@@ -149,9 +149,9 @@ Postgres::
 [source,shell]
 ----
 docker run -d --name bonita-postgres \
-  -e POSTGRES_PASSWORD=<superuser password> \
-  -e BONITA_DB_PASSWORD=<bonita user password> \
-  -e BUSINESS_DATA_DB_PASSWORD=<business_data user password> \
+  -e 'POSTGRES_PASSWORD=<superuser password>' \
+  -e 'BONITA_DB_PASSWORD=<bonita user password>' \
+  -e 'BUSINESS_DATA_DB_PASSWORD=<business_data user password>' \
   -p 127.0.0.1:5432:5432 \
   bonitasoft/bonita-postgres:16.16
 ----
