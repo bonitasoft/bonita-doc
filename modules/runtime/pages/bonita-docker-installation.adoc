@@ -256,7 +256,9 @@ PLATFORM_PASSWORD=<platform administrator password>
 
 With MySQL, set `MYSQL_ROOT_PASSWORD` instead of `POSTGRES_PASSWORD`, and with SQL Server, `MSSQL_SA_PASSWORD`. `BONITA_RUNTIME_ADMIN_PASSWORD` and `PLATFORM_PASSWORD` are described in <<start-bonita-custom-credentials, Start Bonita with custom security credentials>>.
 
-If you already started an earlier version of these examples from the same folder, run `docker compose down -v` first: the passwords are only applied to a new database, and Compose would otherwise reuse the previous one.
+If you already started an earlier version of these examples from the same folder, the database passwords are not changed by setting the environment variables: Compose reuses the existing database.
+
+WARNING: Run `docker compose down -v` first *only for disposable databases*: it permanently deletes the database volumes, including runtime and business data. If you need to keep the data, back it up and update the existing database users' passwords to match the environment variables instead.
 
 Then run the command:
 
