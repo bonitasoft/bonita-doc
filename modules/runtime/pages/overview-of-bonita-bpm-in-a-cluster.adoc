@@ -2,8 +2,9 @@
 :page-aliases: ROOT:overview-of-bonita-bpm-in-a-cluster.adoc
 :description: Learn how to achieve High availability by setting up Bonita Platform in cluster.
 // Rolling update: maintenance numbers N of each Bonita version ({bonitaVersion}-uN is technical version {javadocVersion}.N).
-// Each version branch keeps its own ifeval block below, with the numbers of its line; a branch without one shows SET-ME,
-// which the "Check placeholders" workflow refuses. See "Cluster rolling update" in CLAUDE.md.
+// Each version branch keeps its own ifeval block below, before the derived lines, with the numbers of its line; a branch
+// without one shows SET-ME. Add the block in the merge commit itself: the "Check placeholders" workflow only flags the page
+// after the push and does not prevent publication. See "Cluster rolling update" in CLAUDE.md.
 // TODO(BPA-1083): at release, replace TBD with the first maintenance number that contains the cluster version check,
 // together with the TODO(BPA-1083) of ROOT:release-notes.adoc. Delete only this TODO.
 :rollingUpdateEntryPatch: SET-ME
@@ -205,7 +206,7 @@ When the new bound is this version itself, its line says `no`.
 
 Before you start:
 
-* Read the <<rolling-update-release-notes,`Rolling update from` line>> in the release notes of the target version: it must say `yes`, and your current version (the oldest one, if the nodes run several versions) must be at or above the version it gives.
+* Read the <<rolling-update-release-notes,`Rolling update` line>> in the release notes of the target version: it must say `yes`, and your current version (the oldest one, if the nodes run several versions) must be at or above the version it gives.
 * Check that the <<rolling-update-version-check,version check mode>> is `compatible` on every node (it is the default).
 * Make sure that at least two nodes are active, so that the service stays available while a node is stopped.
 * Make sure that each node you start can reach the other nodes: the check runs only when the node starts, against the nodes it sees then.
@@ -233,7 +234,7 @@ As when a node fails, a request that is still in progress on the node you stop i
 === Rolling rollback
 
 To go back to the previous maintenance version, apply the same procedure with the previous version, one node at a time.
-Instead of the release notes of the target version, read the <<rolling-update-release-notes,`Rolling update from` line>> in the release notes of the newest version the cluster runs: it must say `yes`, and the version you go back to must be at or above the version it gives. A version whose line says `no` cannot run with any earlier version: going back from it needs a <<recreate,Recreate>>.
+Instead of the release notes of the target version, read the <<rolling-update-release-notes,`Rolling update` line>> in the release notes of the newest version the cluster runs: it must say `yes`, and the version you go back to must be at or above the version it gives. A version whose line says `no` cannot run with any earlier version: going back from it needs a <<recreate,Recreate>>.
 
 A rolling rollback works between two versions that both contain the cluster version check and that can run together according to <<rolling-update-rule,the rule above>>.
 Rolling back to a version that does not contain the check needs a <<recreate,Recreate>>.
@@ -306,7 +307,7 @@ What to do depends on the reason given for each listed node:
 
 * `below the lower bound` of this node, or `newer than this node, and its lower bound is unknown`: the two versions cannot run together. Do a <<recreate,Recreate>>.
 * `its lower bound <bound> is above the version of this node`: this node is older than the listed node allows, for example during a rolling rollback below the bound of the version the cluster runs. Start this node with a version at or above that bound, or do a <<recreate,Recreate>>.
-* `strict mode requires the same version on every node`: the refusal comes from the <<rolling-update-version-check,version check mode>> of this node. If `strict` is intended, do a <<recreate,Recreate>>. Otherwise, set the mode to `compatible` on every node: in `bonita-platform-sp-cluster-custom.properties` with the Setup tool, or on each node as a system property or environment variable (with the legacy order of properties, the value stored with the Setup tool wins: see xref:configuring-bonita-with-properties.adoc[Bonita Runtime configuration]). Then start this node again.
+* `strict mode requires the same version on every node`: the refusal comes from the <<rolling-update-version-check,version check mode>> of this node. If `strict` is intended, do a <<recreate,Recreate>>. Otherwise, set the mode to `compatible` on every node, where it is set. When several sources set it, the order of properties decides which value wins: by default a system property, then an environment variable, then the value stored with the Setup tool in `bonita-platform-sp-cluster-custom.properties`; the legacy order makes the stored value win (see xref:configuring-bonita-with-properties.adoc[Bonita Runtime configuration]). Then start this node again.
 * `it does not publish its version and did not answer when asked for it`: the listed node did not answer in time, for example because it is frozen or overloaded. The versions may be compatible, although the message advises a Recreate: check that the listed node is running and responds, or stop it, then start this node again.
 * `unreadable version` or `incomplete member attributes`: the version information of the listed node cannot be read, which official Bonita binaries do not cause. Starting this node again does not help: restart the listed node with the official binaries of its version, then start this node again.
 * `the version or the lower bound of this node cannot be read`: start this node with the official binaries of its version.

@@ -7,6 +7,8 @@ on:
       - 'antora.yml'
       - '.github/workflows/check-placeholders.yml'
   push:
+    branches:
+      - '202[0-9].[0-9]' # generic pattern for release branches like 2024.1, 2025.2, etc.
     paths:
       - 'modules/**'
       - 'antora.yml'
@@ -17,15 +19,30 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      # A page that defines SET-ME defaults must set the values of this branch in its own
-      # ifeval::["{bonitaVersion}" == "X.Y"] block, otherwise it renders SET-ME (see "Cluster rolling update" in CLAUDE.md)
+      - name: Install Asciidoctor.js
+        run: npm install --no-save --no-package-lock @asciidoctor/core@3 js-yaml@4
+      # Renders each page that mentions SET-ME with the attributes of antora.yml, and fails when the result shows SET-ME,
+      # e.g. when the branch lacks its ifeval block (see "Cluster rolling update" in CLAUDE.md).
+      # On a push, it flags the page after the fact: it does not prevent publication.
       - name: Check that no page renders SET-ME
         run: |
-          version=$(sed -n "s/^ *bonitaVersion: *['\"]\{0,1\}\([^'\" ]*\).*/\1/p" antora.yml)
-          missing=$(grep -rl --include='*.adoc' 'SET-ME' modules | xargs -r grep -L -F "ifeval::[\"{bonitaVersion}\" == \"$version\"]" || true)
-          if [ -n "$missing" ]; then
-            for file in $missing; do
-              echo "::error file=$file::$file shows SET-ME on $version: add its ifeval::[\"{bonitaVersion}\" == \"$version\"] block"
-            done
-            exit 1
-          fi
+          node - <<'EOF'
+          const fs = require('fs')
+          const { execSync } = require('child_process')
+          const asciidoctor = require('@asciidoctor/core')()
+          const yaml = require('js-yaml')
+          const attributes = {}
+          for (const [name, value] of Object.entries(yaml.load(fs.readFileSync('antora.yml', 'utf8')).asciidoc.attributes)) {
+            attributes[name] = String(value)
+          }
+          const files = execSync("grep -rl --include='*.adoc' 'SET-ME' modules || true").toString().split('\n').filter(Boolean)
+          let failed = false
+          for (const file of files) {
+            const html = asciidoctor.convert(fs.readFileSync(file, 'utf8'), { safe: 'safe', attributes })
+            if (html.includes('SET-ME')) {
+              console.log(`::error file=${file}::${file} shows SET-ME on ${attributes.bonitaVersion}: set its values in an ifeval::["{bonitaVersion}" == "${attributes.bonitaVersion}"] block (see "Cluster rolling update" in CLAUDE.md)`)
+              failed = true
+            }
+          }
+          process.exit(failed ? 1 : 0)
+          EOF

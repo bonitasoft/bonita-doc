@@ -30,7 +30,7 @@ You can also xref:ROOT:manage-a-process.adoc[deploy a process using the API], ex
 
 == Updating a cluster
 
-To update the cluster to another maintenance version of the same Bonita version, see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update]: when the two versions are compatible (the `Rolling update from` line of the target version's release notes says so), you can update the nodes one at a time without stopping the cluster.
+To update the cluster to another maintenance version of the same Bonita version, see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update]: when the two versions are compatible (the `Rolling update` line of the target version's release notes says `yes` from your version or an earlier one), you can update the nodes one at a time without stopping the cluster.
 
 == Managing your organization in a cluster
 

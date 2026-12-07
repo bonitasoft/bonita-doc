@@ -40,10 +40,12 @@ These files should maintain their content from the target branch during merges.
 ### Cluster rolling update
 
 Two obligations hold on every version branch from 2024.1 on (see `modules/runtime/pages/overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update`):
-- **Per-branch numbers**: when a branch is created or merged up, add its own `ifeval::["{bonitaVersion}" == "X.Y"]` block to the header of `overview-of-bonita-bpm-in-a-cluster.adoc`, setting `:rollingUpdateEntryPatch:` (first maintenance number with the cluster version check) and `:rollingUpdateLowerBoundPatch:` (its cluster compatibility lower bound) for that branch's line. Without it the page shows `SET-ME`, and the "Check placeholders" workflow fails.
-- **Release notes line**: from the first maintenance version with the check on, each maintenance section of `release-notes.adoc` starts with its rolling update line:
+- **Per-branch numbers**: when a branch is created or merged up, add its own `ifeval::["{bonitaVersion}" == "X.Y"]` block to the header of `overview-of-bonita-bpm-in-a-cluster.adoc`, next to the existing blocks and before the derived `:rollingUpdateEntryVersion:` and `:rollingUpdateLowerBound:` lines. It sets both `:rollingUpdateEntryPatch:` (first maintenance number with the cluster version check) and `:rollingUpdateLowerBoundPatch:` (its cluster compatibility lower bound) for that branch's line. Without it the page shows `SET-ME`.
+  - Add the block in the merge commit itself. Merge-ups are direct pushes: the "Check placeholders" workflow flags the page only after the push, and does not prevent publication. A red "Check placeholders" run on a version branch needs a fix-up push at once.
+- **Release notes line**: from the first maintenance version with the check on, each maintenance section of `release-notes.adoc` starts with its rolling update line, with versions written as `2024.1-u9 (10.0.9)`:
   - `Rolling update: no (Recreate needed)` exactly when the version's lower bound is the version itself;
-  - otherwise `Rolling update from <bound>: yes`, plus, when this version raised the bound, a sentence saying that an update from a version below the bound needs a Recreate.
+  - otherwise `Rolling update from <bound>: yes` (for example `Rolling update from 2024.1-u9 (10.0.9): yes`), plus, when this version raised the bound, a sentence saying that an update from a version below the bound needs a Recreate.
+  - On the branch's first version with the check, add an introductory sentence above its section: earlier versions have no check, hence no line (see the 2024.1 release notes).
   `release-notes.adoc` is `merge=ours`: each branch writes its own entries.
 
 ## Content Guidelines
@@ -134,6 +136,7 @@ All PRs trigger automated checks:
 - **Antora content guidelines** - Validates file naming and structure
 - **Cross-reference validation** (`pr-validate-references.yml`) - Ensures all `xref` links are valid
 - **Build preview** - Generates preview site deployed to Surge
+- **Check placeholders** (`check-placeholders.yml`) - Fails when a page renders `SET-ME`, e.g. without the ifeval block of its branch (see "Cluster rolling update"); also runs on pushes to version branches, after the fact
 
 ### Conventional Commits
 
