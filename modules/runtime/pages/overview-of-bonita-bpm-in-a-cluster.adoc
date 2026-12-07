@@ -2,9 +2,11 @@
 :page-aliases: ROOT:overview-of-bonita-bpm-in-a-cluster.adoc
 :description: Learn how to achieve High availability by setting up Bonita Platform in cluster.
 // Rolling update: maintenance numbers N of each Bonita version ({bonitaVersion}-uN is technical version {javadocVersion}.N).
-// Each version branch keeps its own ifeval block below, before the derived lines, with the numbers of its line; a branch
-// without one shows SET-ME. Add the block in the merge commit itself: the "Check placeholders" workflow only flags the page
-// after the push and does not prevent publication. See "Cluster rolling update" in CLAUDE.md.
+// Each version branch keeps its own ifeval block below, after the SET-ME defaults and before the derived lines, with the
+// numbers of its line (TBD while its entry number is unknown, never an empty value); a branch without one shows SET-ME.
+// Add the block in the commit that brings this page to the branch or changes its version: the merge commit of a merge-up
+// (git merge --no-commit, then add the block), or the antora.yml bump of a new branch. The "Check placeholders" workflow
+// only flags the page after the push and does not prevent publication. See "Cluster rolling update" in CLAUDE.md.
 // TODO(BPA-1083): at release, replace TBD with the first maintenance number that contains the cluster version check,
 // together with the TODO(BPA-1083) of ROOT:release-notes.adoc. Delete only this TODO.
 :rollingUpdateEntryPatch: SET-ME

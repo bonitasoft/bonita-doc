@@ -289,7 +289,14 @@ docker compose up -d --scale bonita=<num> --no-recreate
 _Where `<num>` is the number of `bonita` instances wanted (e.g. `--scale bonita=2`)._
 --
 
-NOTE: With this layout, changing the image stops and restarts all the `bonita` containers together, not one by one as in a xref:overview-of-bonita-bpm-in-a-cluster.adoc#recreate[Recreate]. For a rolling update, run one container per node: see <<cluster-mode,CLUSTER_MODE>> and xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
+[#compose-cluster-image-change]
+[NOTE]
+====
+To apply a new image with this layout, run `docker compose up -d` without `--no-recreate`: Compose stops and restarts all the `bonita` containers together, not one by one as in a xref:overview-of-bonita-bpm-in-a-cluster.adoc#recreate[Recreate].
+The `--no-recreate` command above keeps the existing containers on their image: when it adds containers after an image change, the cluster runs mixed versions.
+
+For a rolling update, run one container per node: see <<cluster-mode,CLUSTER_MODE>> and xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
+====
 
 ==== Database as an installed service
 
@@ -592,6 +599,7 @@ Since Bonita 7.9 BONITA_SERVER_LOGGING_FILE and BONITA_SETUP_LOGGING_FILE can be
 
 When set to true, the application exit right after the initialization/update phase. Exit with the `0` exit code when no errors occurred during the startup phase, `1` otherwise.
 
+// [[_cluster_mode_2]] keeps the former automatic id of this section, for existing links.
 [#cluster-mode]
 === [[_cluster_mode_2]]CLUSTER_MODE
 
@@ -599,7 +607,7 @@ This environment variable activates the xref:overview-of-bonita-bpm-in-a-cluster
 
 In cluster mode, run each node as its own container, or use an orchestrator that updates one replica at a time and waits until the new node has started and receives requests before the next one (for example with a readiness check on the xref:healthcheck-mechanism.adoc#api-health-endpoints[API health endpoints], with the monitoring credentials), with the `{bonitaVersion}-uX` tag of a maintenance version.
 You can then change the tag of the nodes one at a time, without stopping the cluster, when the two maintenance versions are compatible (the `Rolling update` line of the target version's release notes says `yes` from your version or an earlier one): see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
-Scaling a single Compose service, as in the cluster mode example above, recreates all its containers at once when you change its image.
+A single scaled Compose service, as in the cluster mode example above, cannot apply an image change one node at a time: see <<compose-cluster-image-change,the note of that example>>.
 The environment variable `BONITA_PLATFORM_CLUSTER_VERSIONCHECK` sets which versions a starting node accepts in the cluster: see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-version-check[Version check mode].
 
 
