@@ -23,7 +23,7 @@ The repository follows an Antora-based structure:
 This repository uses **version-based branches** (not main/master):
 - Current working branch: **2024.1**
 - Main stable branch for PRs: **2022.2**
-- Active branches: 2022.1, 2022.2, 2023.1, 2023.2, 2024.1, 2024.2, 2024.3, 2025.1, 2025.2, 2026.1
+- Active branches: 2022.1, 2022.2, 2023.1, 2023.2, 2024.1, 2024.2, 2024.3, 2025.1, 2025.2, 2026.1, 2026.2, 2027.1
 
 When creating PRs, target the appropriate version branch based on the work context.
 
@@ -40,10 +40,10 @@ These files should maintain their content from the target branch during merges.
 ### Cluster rolling update
 
 Two obligations hold on every version branch from 2024.1 on (see `modules/runtime/pages/overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update`):
-- **Per-branch numbers**: the header of `overview-of-bonita-bpm-in-a-cluster.adoc` holds one `ifeval::["{bonitaVersion}" == "X.Y"]` block per version branch, after the two `SET-ME` defaults and before the derived `:rollingUpdateEntryVersion:` and `:rollingUpdateLowerBound:` lines. Each sets both `:rollingUpdateEntryPatch:` (first maintenance number with the cluster version check) and `:rollingUpdateLowerBoundPatch:` (its cluster compatibility lower bound) for that branch's line; write `TBD` for either number while it is unknown, never an empty value. A branch without a block shows `SET-ME`.
+- **Per-branch numbers**: the header of `overview-of-bonita-bpm-in-a-cluster.adoc` holds one `ifeval::["{bonitaVersion}" == "X.Y"]` block per version branch, after the two `SET-ME` defaults and before the derived `:rollingUpdateEntryVersion:` and `:rollingUpdateLowerBound:` lines. Each sets both `:rollingUpdateEntryPatch:` (first maintenance number with the cluster version check) and `:rollingUpdateLowerBoundPatch:` (its cluster compatibility lower bound) for that branch's line; write `TBD` for either number while it is unknown, never an empty value, and replace it when the line releases its first maintenance version with the check (see the TODO(BPA-1083) of the page); the "Check placeholders" workflow does not flag `TBD`. A branch without a block shows `SET-ME`.
   - The blocks of all branches live in the 2024.1 page and merge up with it: edit them on 2024.1. Most merge-ups are done by the `bonita-ci` bot at night.
-  - For a new branch, add its block on 2024.1 before the nightly merge-up reaches it, or in the new branch's `antora.yml` bump. Add a block by hand in a merge commit (`git merge --no-commit`) only for a manual merge into a branch that lacks it.
-  - The "Check placeholders" workflow flags a page that shows `SET-ME` only after the push, and does not prevent publication. A red "Check placeholders" run on a version branch needs a fix-up push at once.
+  - For a new branch, add its block on 2024.1, and the branch to the TODO(BPA-1083) list while a number is `TBD`, early enough that the merge-ups have carried it to the branch the new one is cut from before its `antora.yml` bump. If they have not, or to fix a red "Check placeholders" run, push the same lines on the branch and add them identically on 2024.1 at once, so that the next merge-up is a no-op.
+  - The "Check placeholders" workflow flags a page that shows `SET-ME` only after the push, and does not prevent publication.
 - **Release notes line**: from the first maintenance version with the check on, each maintenance section of `release-notes.adoc` starts with its rolling update line, with versions written as `2024.1-u9 (10.0.9)`:
   - `Rolling update: no (Recreate needed)` exactly when the version's lower bound is the version itself;
   - otherwise `Rolling update from <bound>: yes` (for example `Rolling update from 2024.1-u9 (10.0.9): yes`), plus, when this version raised the bound, a sentence saying that an update from a version below the bound needs a Recreate.

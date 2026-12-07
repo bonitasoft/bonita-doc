@@ -4,11 +4,14 @@
 // Rolling update: maintenance numbers N of each Bonita version ({bonitaVersion}-uN is technical version {javadocVersion}.N).
 // The ifeval blocks of all version branches live here, on 2024.1, after the SET-ME defaults and before the derived lines,
 // and merge up with the page; edit them on 2024.1. TBD for a number still unknown, never an empty value. A branch without
-// a block shows SET-ME: add the block of a new branch on 2024.1 before the nightly merge-up reaches it, or in the new
-// branch's antora.yml bump. The "Check placeholders" workflow only flags the page after the push and does not prevent
-// publication. See "Cluster rolling update" in CLAUDE.md.
+// a block shows SET-ME. For a new branch, add its block on 2024.1, and the branch to the TODO(BPA-1083) list while a number
+// is TBD, early enough that the merge-ups have carried it to the branch the new one is cut from before its antora.yml bump.
+// If they have not, or to fix a red "Check placeholders" run, push the same lines on the branch and add them identically on
+// 2024.1 at once, so that the next merge-up is a no-op. The "Check placeholders" workflow only flags the page after the push,
+// does not prevent publication, and does not flag TBD. See "Cluster rolling update" in CLAUDE.md.
 // TODO(BPA-1083): blocks still holding TBD: 2024.1 (entry); 2024.2, 2024.3, 2025.1, 2025.2, 2026.1, 2026.2 (entry and
-// lower bound); 2027.1 (lower bound). When a line releases its first maintenance version with the cluster version check,
+// lower bound); 2027.1 (lower bound: write the rolling update line of 2027.1-u0 in the 2027.1 release notes, then set it
+// here). When a line releases its first maintenance version with the cluster version check,
 // set its entry number, and its lower bound from the rolling update line of its release notes, then remove it from this
 // list; for 2024.1, do it with the TODO(BPA-1083) of ROOT:release-notes.adoc. Delete this TODO when the list is empty.
 :rollingUpdateEntryPatch: SET-ME
@@ -221,7 +224,11 @@ When a node starts, it compares its version with the version of every node alrea
 |===
 
 Maintenance version {bonitaVersion}-u__N__ is technical version {javadocVersion}.__N__, the version that the logs show (see xref:version-update:product-versioning.adoc#technical-id[Technical Id]).
+ifeval::["{rollingUpdateEntryPatch}" != "TBD"]
+ifeval::["{rollingUpdateLowerBoundPatch}" != "TBD"]
 For example, a node of {rollingUpdateEntryVersion} can join a cluster whose nodes run any version from {rollingUpdateLowerBound} to {rollingUpdateEntryVersion}, but not a cluster whose nodes run a version earlier than {rollingUpdateLowerBound}.
+endif::[]
+endif::[]
 
 [#rolling-update-release-notes]
 From {rollingUpdateEntryVersion} on, the section of each maintenance version in the xref:ROOT:release-notes.adoc[release notes] starts with one of these lines:

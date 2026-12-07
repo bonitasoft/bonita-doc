@@ -294,12 +294,13 @@ _Where `<num>` is the number of `bonita` instances wanted (e.g. `--scale bonita=
 ====
 To update this layout to another maintenance version of the same Bonita version, do a xref:overview-of-bonita-bpm-in-a-cluster.adoc#recreate[Recreate]:
 
-. If the `bonita` image uses a floating tag such as `{bonitaVersion}`, run `docker compose pull bonita`. Otherwise, set the `{bonitaVersion}-uX` tag of the target version.
+. If the `bonita` image uses a floating tag such as `{bonitaVersion}` (not `latest`, which can pull another Bonita version), run `docker compose pull bonita`. Otherwise, set the `{bonitaVersion}-uX` tag of the target version.
+. Run `docker compose stop bonita`.
 . Run `docker compose up -d --scale bonita=1`, and wait until this node has started.
 . Run `docker compose up -d --scale bonita=<num> --no-recreate`.
 
 A plain `docker compose up -d` scales the service back to one container.
-The `--no-recreate` command keeps the existing containers on their image: when it adds containers after an image change, the version check of each added container decides whether it joins, and an incompatible one is refused and stops (see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-version-check[Version check mode]).
+Do not use `--no-recreate` alone after an image change: it keeps the existing containers on their image. From the first maintenance version with the cluster version check (see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-rule[Which versions can run together]), the version check of each added container decides whether it joins, and an incompatible one is refused and stops (see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-version-check[Version check mode]); on an earlier version, the cluster runs mixed versions.
 
 For a rolling update, run one container per node: see <<cluster-mode,CLUSTER_MODE>> and xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
 ====
