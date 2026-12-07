@@ -1,0 +1,48 @@
+name: Check placeholders
+
+on:
+  pull_request:
+    paths:
+      - 'modules/**'
+      - 'antora.yml'
+      - '.github/workflows/check-placeholders.yml'
+  push:
+    branches:
+      - '202[0-9].[0-9]' # generic pattern for release branches like 2024.1, 2025.2, etc.
+    paths:
+      - 'modules/**'
+      - 'antora.yml'
+      - '.github/workflows/check-placeholders.yml'
+
+jobs:
+  set-me:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Asciidoctor.js
+        run: npm install --no-save --no-package-lock @asciidoctor/core@3 js-yaml@4
+      # Renders each page that mentions SET-ME with the attributes of antora.yml, and fails when the result shows SET-ME,
+      # e.g. when the branch lacks its ifeval block (see "Cluster rolling update" in CLAUDE.md).
+      # On a push, it flags the page after the fact: it does not prevent publication.
+      - name: Check that no page renders SET-ME
+        run: |
+          node - <<'EOF'
+          const fs = require('fs')
+          const { execSync } = require('child_process')
+          const asciidoctor = require('@asciidoctor/core')()
+          const yaml = require('js-yaml')
+          const attributes = {}
+          for (const [name, value] of Object.entries(yaml.load(fs.readFileSync('antora.yml', 'utf8')).asciidoc.attributes)) {
+            attributes[name] = String(value)
+          }
+          const files = execSync("grep -rl --include='*.adoc' 'SET-ME' modules || true").toString().split('\n').filter(Boolean)
+          let failed = false
+          for (const file of files) {
+            const html = asciidoctor.convert(fs.readFileSync(file, 'utf8'), { safe: 'safe', attributes })
+            if (html.includes('SET-ME')) {
+              console.log(`::error file=${file}::${file} shows SET-ME on ${attributes.bonitaVersion}: set its values in an ifeval::["{bonitaVersion}" == "${attributes.bonitaVersion}"] block (see "Cluster rolling update" in CLAUDE.md)`)
+              failed = true
+            }
+          }
+          process.exit(failed ? 1 : 0)
+          EOF
