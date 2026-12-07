@@ -37,6 +37,15 @@ The `.gitattributes` file specifies `merge=ours` for version-specific files:
 
 These files should maintain their content from the target branch during merges.
 
+### Cluster rolling update
+
+Two obligations hold on every version branch from 2024.1 on (see `modules/runtime/pages/overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update`):
+- **Per-branch numbers**: when a branch is created or merged up, add its own `ifeval::["{bonitaVersion}" == "X.Y"]` block to the header of `overview-of-bonita-bpm-in-a-cluster.adoc`, setting `:rollingUpdateEntryPatch:` (first maintenance number with the cluster version check) and `:rollingUpdateLowerBoundPatch:` (its cluster compatibility lower bound) for that branch's line. Without it the page shows `SET-ME`, and the "Check placeholders" workflow fails.
+- **Release notes line**: from the first maintenance version with the check on, each maintenance section of `release-notes.adoc` starts with its rolling update line:
+  - `Rolling update: no (Recreate needed)` exactly when the version's lower bound is the version itself;
+  - otherwise `Rolling update from <bound>: yes`, plus, when this version raised the bound, a sentence saying that an update from a version below the bound needs a Recreate.
+  `release-notes.adoc` is `merge=ours`: each branch writes its own entries.
+
 ## Content Guidelines
 
 ### File Naming

@@ -208,7 +208,7 @@ NOTE: These properties can also be set using environment variables or system pro
 
 === Update the cluster
 
-To update a cluster to another maintenance version of the same Bonita version, you can update the nodes one at a time without stopping the cluster when the two versions are compatible: see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
+To update a cluster to another maintenance version of the same Bonita version, you can update the nodes one at a time without stopping the cluster when the two versions are compatible (the `Rolling update from` line of the target version's release notes says so): see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
 The property `bonita.platform.cluster.versionCheck` sets which versions a starting node accepts in the cluster: see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-version-check[Version check mode].
 
 === Stop a node

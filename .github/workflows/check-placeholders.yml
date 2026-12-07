@@ -1,0 +1,31 @@
+name: Check placeholders
+
+on:
+  pull_request:
+    paths:
+      - 'modules/**'
+      - 'antora.yml'
+      - '.github/workflows/check-placeholders.yml'
+  push:
+    paths:
+      - 'modules/**'
+      - 'antora.yml'
+      - '.github/workflows/check-placeholders.yml'
+
+jobs:
+  set-me:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      # A page that defines SET-ME defaults must set the values of this branch in its own
+      # ifeval::["{bonitaVersion}" == "X.Y"] block, otherwise it renders SET-ME (see "Cluster rolling update" in CLAUDE.md)
+      - name: Check that no page renders SET-ME
+        run: |
+          version=$(sed -n "s/^ *bonitaVersion: *['\"]\{0,1\}\([^'\" ]*\).*/\1/p" antora.yml)
+          missing=$(grep -rl --include='*.adoc' 'SET-ME' modules | xargs -r grep -L -F "ifeval::[\"{bonitaVersion}\" == \"$version\"]" || true)
+          if [ -n "$missing" ]; then
+            for file in $missing; do
+              echo "::error file=$file::$file shows SET-ME on $version: add its ifeval::[\"{bonitaVersion}\" == \"$version\"] block"
+            done
+            exit 1
+          fi

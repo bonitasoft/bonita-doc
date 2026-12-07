@@ -119,18 +119,24 @@ The property allowing to enable/disable xref:identity:rest-api-authorization.ado
 
 == Bug fixes
 
+// TODO(BPA-1083): at release, replace "uTBD" in the sentence below and "uTBD" and "(TBD)" in the heading of the first section
+// with the first maintenance version that contains the cluster version check and its release date, and check the bound of its
+// "Rolling update from" line. Do it together with the TODO(BPA-1083) of runtime:overview-of-bonita-bpm-in-a-cluster.adoc
+// (:rollingUpdateEntryPatch:). Delete only this TODO.
 
-// TODO(BPA-1083): at release, replace "uTBD" and "(TBD)" in the heading below with the first maintenance version that contains
-// the cluster version check and its release date, and check the bound of its "Rolling update from" line. Do it together with the
-// TODO(BPA-1083) of runtime:overview-of-bonita-bpm-in-a-cluster.adoc (:rollingUpdateEntryPatch:).
-// Convention, from the release checklist of maintenance versions: from this version on, the section of each maintenance version
-// starts with the line "Rolling update from <bound>: yes" (or "no"), where <bound> is the cluster compatibility lower bound of
-// that version, written as {bonitaVersion}-uN (X.Y.N). See runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-release-notes.
-// A version that raises the bound also says that the update to it from a version below the new bound needs a Recreate.
-// This file is merge=ours: each version branch writes its own entries and keeps this convention.
+// Convention, kept for every later maintenance version (see "Cluster rolling update" in CLAUDE.md): the section of each
+// maintenance version starts with its rolling update line, with versions written as {bonitaVersion}-uN (X.Y.N):
+// - "Rolling update: no (Recreate needed)" exactly when its cluster compatibility lower bound is the version itself;
+// - otherwise "Rolling update from <bound>: yes", and, when this version raised the bound, a sentence saying that an update
+//   from a version below the bound needs a Recreate.
+// See runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-release-notes. This file is merge=ours: each version
+// branch writes its own entries and keeps this convention.
+From 2024.1-uTBD on, the section of each maintenance version starts with a rolling update line, which says whether you can update a cluster to it one node at a time (see xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-release-notes[Rolling update]).
+Earlier versions do not contain the cluster version check: updating a cluster to them needs a Recreate.
+
 === Fixes in Bonita 2024.1-uTBD (TBD)
 
-* Rolling update from 2024.1-u9 (10.0.9): yes (see xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-release-notes[Rolling update]).
+* Rolling update from 2024.1-u9 (10.0.9): yes. An update from a version earlier than 2024.1-u9 needs a Recreate (see xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-release-notes[Rolling update]).
 * xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Cluster rolling update]: from this version on, you can update a cluster to another compatible maintenance version one node at a time, without stopping the cluster. Rolling back to a version earlier than this one needs a Recreate, because earlier versions do not contain the cluster version check. The new property `bonita.platform.cluster.versionCheck` sets which versions a starting node accepts in the cluster.
 
 === Fixes in Bonita 2024.1-u12 (2026-04-23)
