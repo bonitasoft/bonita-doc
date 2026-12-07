@@ -1,6 +1,8 @@
 = Overview of Bonita Platform in cluster
 :page-aliases: ROOT:overview-of-bonita-bpm-in-a-cluster.adoc
 :description: Learn how to achieve High availability by setting up Bonita Platform in cluster.
+// TODO(BPA-1083): replace the placeholder with the first 10.0.x maintenance version that contains the cluster version check, once it is released.
+:rollingUpdateEntryVersion: 10.0.TBD
 
 {description}
 
@@ -88,7 +90,7 @@ Even if your process users do not use Bonita Applications, it is still present i
 
 The nodes must all be in the same datacenter, to keep latency of updates to shared information to an acceptable level.
 
-All nodes must run the same exact version of the Bonita Runtime. e.g. a `{javadocVersion}.2` will not be able to connect to a cluster of Bonita Runtime in `{javadocVersion}.1`.
+All nodes must run the same Bonita Runtime version (for example {bonitaVersion}). Two maintenance versions of this version can run together only when they are compatible, for example during a rolling update: see <<rolling-update>>.
 
 
 [NOTE]
@@ -128,12 +130,16 @@ There are some drawbacks to the basic Bonita in a cluster configuration, but the
 [WARNING]
 ====
 
-All nodes of the cluster must use the *exact* same version. It will not be possible to start a node on an existing cluster having a different version.
+A node does not start in a cluster whose nodes run a version it is not compatible with. Unless the two versions are compatible (see <<rolling-update>>), all nodes of the cluster must use the *exact* same version.
 ====
 
-Since all nodes must use the exact same version of the Bonita Runtime, the cluster must be shut down entirely to be able to change the version.
+When you only update to a maintenance version of the same release, you do not need to migrate the database, only to update the bundle or Docker container. You can then either:
 
-When only upgrade to a maintenance version of the same release you will not need to migrate the database but only upgrade the bundle or docker container:
+* update the nodes one at a time, without stopping the cluster, when the two versions are compatible: see <<rolling-update>>;
+* or stop all the nodes, then start them with the new version (a _Recreate_), as described below.
+
+[#recreate]
+To update the cluster with a Recreate:
 
 * Configure new bundles or docker container with the newer maintenance version
 * Stop all nodes having the previous version
@@ -141,3 +147,137 @@ When only upgrade to a maintenance version of the same release you will not need
 
 
 When migration to a different release of the Bonita Runtime, the database also needs to be migrated. See xref:version-update:update-with-migration-tool.adoc[here]
+
+[#rolling-update]
+== Rolling update
+
+[NOTE]
+====
+Rolling updates apply to Bonita clusters, available in Subscription editions only.
+====
+
+Starting with the maintenance versions listed below, you can update a cluster to another maintenance version of the same Bonita version one node at a time, without stopping the cluster: a _rolling update_.
+While the update is in progress, nodes of the two versions run together, on the same database.
+When the two versions are not compatible, stop all the nodes, then start them with the new version (<<recreate,Recreate>>).
+
+[#rolling-update-rule]
+=== Which versions can run together
+
+Two maintenance versions of the same Bonita version can run in the same cluster when the older one is at or above the _cluster compatibility lower bound_ of the newer one, and the newer one contains the cluster version check.
+Each maintenance version carries its own lower bound.
+When a node starts, it compares its version with the version of every node already in the cluster, and it does not start when one of them is not compatible (see <<rolling-update-refusal>>).
+
+[cols="1,2,2"]
+|===
+| Bonita version | First maintenance version with the cluster version check | Cluster compatibility lower bound
+
+| {bonitaVersion}
+| {rollingUpdateEntryVersion}
+| 10.0.9
+|===
+
+For example, a node of {rollingUpdateEntryVersion} can join a cluster whose nodes run any version from 10.0.9 to {rollingUpdateEntryVersion}, but not a cluster whose nodes run 10.0.8.
+
+A maintenance version can raise the lower bound, when it ships a change that the previous versions cannot share with it.
+Its release notes then announce that it breaks the compatibility, and the update to this version needs a <<recreate,Recreate>>.
+Before a rolling update, read the release notes of the target maintenance version: they state from which version a rolling update to it is possible.
+
+[#rolling-update-procedure]
+=== Update the nodes one at a time
+
+Before you start:
+
+* Check in the release notes of the target maintenance version that a rolling update from your current version is possible.
+* Check that the <<rolling-update-version-check,version check mode>> is `compatible` on every node (it is the default).
+* Make sure that at least two nodes are active, so that the service stays available while a node is stopped.
+
+Then, for each node, one after the other:
+
+. Stop the node.
+. Update its bundle or Docker container to the new maintenance version, with the same configuration.
+. Start the node, and wait until it has started and receives requests from the load balancer before you update the next node.
+
+If a node does not start, read its log: see <<rolling-update-refusal>>.
+
+[#rolling-update-sessions]
+=== Load balancer and HTTP sessions
+
+During a rolling update, and after a rolling rollback, HTTP sessions stay shared between all the nodes of the cluster, whatever their version.
+A user keeps their session when the load balancer sends their requests to a node of the other version.
+The load balancer does not need any session affinity (sticky sessions).
+
+Maintenance versions that can run together, according to <<rolling-update-rule,the rule above>>, can read the sessions written by each other.
+
+As when a node fails, a request that is still in progress on the node you stop is lost, and the user has to submit it again.
+
+[#rolling-rollback]
+=== Rolling rollback
+
+To go back to the previous maintenance version, apply the same procedure with the previous version, one node at a time.
+A rolling rollback works between two versions that both contain the cluster version check and that can run together according to <<rolling-update-rule,the rule above>>.
+Rolling back to a version that does not contain the check needs a <<recreate,Recreate>>.
+
+[#rolling-update-limits]
+=== When a Recreate is needed
+
+Stop all the nodes, then start them with the new version (<<recreate,Recreate>>), instead of a rolling update, when:
+
+* the older version is below the lower bound of the newer one, for example when the release notes of the target version announce that it breaks the compatibility;
+* neither version contains the cluster version check (both are older than the first maintenance version listed in <<rolling-update-rule>>);
+* you roll back to a version that does not contain the check;
+* the version check mode is `strict` and the two versions differ.
+
+During a rolling update from a version that does not contain the check, restarting a node of this old version (after a crash, for example) may be refused: it still runs the previous check, which requires the same version as one of the other nodes, picked arbitrarily.
+If this happens, finish the rolling update (start this node with the new version), or do a Recreate.
+
+[#rolling-update-version-check]
+=== Version check mode
+
+The property `bonita.platform.cluster.versionCheck` sets how a starting node compares its version with the other nodes:
+
+* `compatible` (default): the node starts when every other node can run with it, according to <<rolling-update-rule,the rule above>>.
+* `strict`: the node starts only when every other node runs exactly the same version. Use it to forbid rolling updates.
+
+The mode applies to the node that starts, and a change takes effect at the next start of each node.
+Use the same value on every node.
+An invalid value prevents the node from starting, with an error message that names the property.
+
+You can set the property in three ways (see xref:configuring-bonita-with-properties.adoc[Bonita Runtime configuration]):
+
+* With the xref:bonita-platform-setup.adoc[Setup tool], in `platform_engine/bonita-platform-sp-cluster-custom.properties`. In an existing installation, this file does not list the property: add it.
++
+[source,properties]
+----
+bonita.platform.cluster.versionCheck=strict
+----
+* As a Java system property:
++
+[source,bash]
+----
+-Dbonita.platform.cluster.versionCheck=strict
+----
+* As an environment variable:
++
+[source,bash]
+----
+BONITA_PLATFORM_CLUSTER_VERSIONCHECK=strict
+----
+
+[#rolling-update-refusal]
+=== When a node does not start
+
+A node that cannot run with the other nodes of the cluster does not start.
+Its log gives its version, its lower bound and the version check mode, then lists each incompatible node with the reason.
+For example, a node of version 10.0.14 whose lower bound is 10.0.13 logs, in a cluster with a node of version 10.0.12:
+
+[source,text]
+----
+Node cannot be started: this node (version 10.0.14, lower bound 10.0.13, version check mode: compatible) cannot run in the same cluster as these nodes:
+ - node <uuid> at <address>, version 10.0.12, lower bound 10.0.9 (member attributes): below the lower bound 10.0.13 of this node
+Two versions can run in the same cluster only when the older one is at or above the cluster compatibility lower bound of the newer one (or, in strict mode, when they are the same). Stop all the nodes, then start them with the new version (Recreate), instead of a rolling update.
+----
+
+The two versions cannot run together: stop all the nodes, then start them with the new version (<<recreate,Recreate>>).
+
+When the message ends with `No version is incompatible: start this node again.`, the start was interrupted, or the cluster went through a split-brain merge during the check.
+No version is incompatible: start the node again.
