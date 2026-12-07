@@ -594,6 +594,9 @@ When set to true, the application exit right after the initialization/update pha
 
 This environment variable activates the xref:overview-of-bonita-bpm-in-a-cluster.adoc[Cluster mode] on Bonita, allowing to start several nodes that will join the cluster.
 
+In cluster mode, you can update the image tag of the nodes one at a time, without stopping the cluster, when the two maintenance versions are compatible: see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
+The environment variable `BONITA_PLATFORM_CLUSTER_VERSIONCHECK` sets which versions a starting node accepts in the cluster (`compatible`, the default, or `strict`): see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-version-check[Version check mode].
+
 
 === PRO_GRADE (Subscription editions only)
 

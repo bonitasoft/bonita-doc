@@ -120,6 +120,12 @@ The property allowing to enable/disable xref:identity:rest-api-authorization.ado
 == Bug fixes
 
 
+// TODO(BPA-1083): at release, replace uTBD (10.0.TBD) and the date with the first maintenance version that contains the cluster version check.
+// Convention: a later maintenance version that raises the cluster compatibility lower bound announces it in the first line of its own "Fixes in Bonita ..." section, linking to xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
+=== Fixes in Bonita 2024.1-uTBD (TBD)
+
+* xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Cluster rolling update]: from this version on, you can update a cluster to another compatible maintenance version one node at a time, without stopping the cluster. A rolling update to this version is possible from 2024.1-u9 (10.0.9). The new property `bonita.platform.cluster.versionCheck` (`compatible`, the default, or `strict`) sets which versions a starting node accepts in the cluster.
+
 === Fixes in Bonita 2024.1-u12 (2026-04-23)
 
 * xref:security:brute-force-login-protection.adoc[Brute-force login protection] is now enabled by default. This security feature rate-limits failed login attempts per username and temporarily locks out accounts after too many failures.
