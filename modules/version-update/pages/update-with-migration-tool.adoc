@@ -680,7 +680,7 @@ Bonita 7.11+ supports SQL Server 2017 version.
 * Start the new bundle
 * Delete the old bundle files
 
-In a cluster, you can update the nodes one at a time without stopping the cluster when the two maintenance versions are compatible: see xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update]. Otherwise, stop all the nodes first.
+In a cluster, you can update the nodes one at a time without stopping the cluster when the two maintenance versions are compatible: see xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update]. Otherwise, do a xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#recreate[Recreate].
 
 === Updating a Bonita Runtime cluster
 A Bonita Runtime cluster must have the same binary version of Bonita and database version on all nodes.

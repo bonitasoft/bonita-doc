@@ -120,11 +120,18 @@ The property allowing to enable/disable xref:identity:rest-api-authorization.ado
 == Bug fixes
 
 
-// TODO(BPA-1083): at release, replace uTBD (10.0.TBD) and the date with the first maintenance version that contains the cluster version check.
-// Convention: a later maintenance version that raises the cluster compatibility lower bound announces it in the first line of its own "Fixes in Bonita ..." section, linking to xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
+// TODO(BPA-1083): at release, replace "uTBD" and "(TBD)" in the heading below with the first maintenance version that contains
+// the cluster version check and its release date, and check the bound of its "Rolling update from" line. Do it together with the
+// TODO(BPA-1083) of runtime:overview-of-bonita-bpm-in-a-cluster.adoc (:rollingUpdateEntryPatch:).
+// Convention, from the release checklist of maintenance versions: from this version on, the section of each maintenance version
+// starts with the line "Rolling update from <bound>: yes" (or "no"), where <bound> is the cluster compatibility lower bound of
+// that version, written as {bonitaVersion}-uN (X.Y.N). See runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-release-notes.
+// A version that raises the bound also says that the update to it from a version below the new bound needs a Recreate.
+// This file is merge=ours: each version branch writes its own entries and keeps this convention.
 === Fixes in Bonita 2024.1-uTBD (TBD)
 
-* xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Cluster rolling update]: from this version on, you can update a cluster to another compatible maintenance version one node at a time, without stopping the cluster. A rolling update to this version is possible from 2024.1-u9 (10.0.9). The new property `bonita.platform.cluster.versionCheck` (`compatible`, the default, or `strict`) sets which versions a starting node accepts in the cluster.
+* Rolling update from 2024.1-u9 (10.0.9): yes (see xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-release-notes[Rolling update]).
+* xref:runtime:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Cluster rolling update]: from this version on, you can update a cluster to another compatible maintenance version one node at a time, without stopping the cluster. Rolling back to a version earlier than this one needs a Recreate, because earlier versions do not contain the cluster version check. The new property `bonita.platform.cluster.versionCheck` sets which versions a starting node accepts in the cluster.
 
 === Fixes in Bonita 2024.1-u12 (2026-04-23)
 

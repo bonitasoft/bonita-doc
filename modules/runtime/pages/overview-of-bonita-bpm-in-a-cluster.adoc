@@ -1,11 +1,16 @@
 = Overview of Bonita Platform in cluster
 :page-aliases: ROOT:overview-of-bonita-bpm-in-a-cluster.adoc
 :description: Learn how to achieve High availability by setting up Bonita Platform in cluster.
-// Rolling update: maintenance numbers N of this branch's line ({bonitaVersion}-uN is technical version {javadocVersion}.N).
-// TODO(BPA-1083): at release, set the first maintenance number that contains the cluster version check.
-// On each branch this page is merged up to, set both numbers for that branch's own line.
+// Rolling update: maintenance numbers N of each Bonita version ({bonitaVersion}-uN is technical version {javadocVersion}.N).
+// A branch this page is merged up to shows SET-ME until it adds its own ifeval block below, with the numbers of its line.
+// TODO(BPA-1083): at release, replace TBD with the first maintenance number that contains the cluster version check,
+// together with the TODO(BPA-1083) entry of ROOT:release-notes.adoc.
+:rollingUpdateEntryPatch: SET-ME
+:rollingUpdateLowerBoundPatch: SET-ME
+ifeval::["{bonitaVersion}" == "2024.1"]
 :rollingUpdateEntryPatch: TBD
 :rollingUpdateLowerBoundPatch: 9
+endif::[]
 :rollingUpdateEntryVersion: {bonitaVersion}-u{rollingUpdateEntryPatch} ({javadocVersion}.{rollingUpdateEntryPatch})
 :rollingUpdateLowerBound: {bonitaVersion}-u{rollingUpdateLowerBoundPatch} ({javadocVersion}.{rollingUpdateLowerBoundPatch})
 
@@ -135,7 +140,7 @@ There are some drawbacks to the basic Bonita in a cluster configuration, but the
 [WARNING]
 ====
 
-A node does not start in a cluster whose nodes run a version it is not compatible with. Unless they are two compatible maintenance versions of the same Bonita version (see <<rolling-update>>), all nodes of the cluster must use the *exact* same version.
+A node does not start in a cluster whose nodes run a version it is not compatible with. Unless their versions are maintenance versions of the same Bonita version, each compatible with every other (see <<rolling-update>>), all nodes of the cluster must use the *exact* same version.
 ====
 
 When you only update to a maintenance version of the same release, you do not need to migrate the database, only to update the bundle or Docker container. You can then either:
@@ -182,18 +187,23 @@ When a node starts, it compares its version with the version of every node alrea
 |===
 
 Maintenance version {bonitaVersion}-u__N__ is technical version {javadocVersion}.__N__, the version that the logs show (see xref:version-update:product-versioning.adoc#technical-id[Technical Id]).
-For example, a node of {rollingUpdateEntryVersion} can join a cluster whose nodes run any version from {rollingUpdateLowerBound} to {rollingUpdateEntryVersion}, but not a cluster whose nodes run an earlier version.
+For example, a node of {rollingUpdateEntryVersion} can join a cluster whose nodes run any version from {rollingUpdateLowerBound} to {rollingUpdateEntryVersion}, but not a cluster whose nodes run a version earlier than {rollingUpdateLowerBound}.
+
+[#rolling-update-release-notes]
+From {rollingUpdateEntryVersion} on, the xref:ROOT:release-notes.adoc[release notes] of each maintenance version state from which version a rolling update to it is possible, with a line `Rolling update from <version>: yes` or `Rolling update from <version>: no`, where `<version>` is the lower bound of this maintenance version:
+
+* `yes`: you can update to this maintenance version with a rolling update from `<version>` or a later version;
+* `no`: the update to this maintenance version needs a <<recreate,Recreate>>.
 
 A maintenance version can raise the lower bound, when it ships a change that the previous versions cannot share with it.
-Its xref:ROOT:release-notes.adoc[release notes] then announce it, and the update to this version from a version below its new bound needs a <<recreate,Recreate>>.
-When no release note announces a compatibility break, the lower bound of the table and the rule above apply.
+Its line then gives the new bound, and the update to it from a version below this bound needs a <<recreate,Recreate>>.
 
 [#rolling-update-procedure]
 === Update the nodes one at a time
 
 Before you start:
 
-* Check that the release notes of the target version, and of the versions in between, do not announce a compatibility break with your current version.
+* Read the <<rolling-update-release-notes,`Rolling update from` line>> in the release notes of the target version: it must say `yes`, and your current version must be at or above the version it gives.
 * Check that the <<rolling-update-version-check,version check mode>> is `compatible` on every node (it is the default).
 * Make sure that at least two nodes are active, so that the service stays available while a node is stopped.
 * Make sure that each node you start can reach the other nodes: the check runs only when the node starts, against the nodes it sees then.
@@ -221,7 +231,7 @@ As when a node fails, a request that is still in progress on the node you stop i
 === Rolling rollback
 
 To go back to the previous maintenance version, apply the same procedure with the previous version, one node at a time.
-Instead of the release notes of the target version, check that the release notes of the version the cluster runs now, and of the versions in between, do not announce a compatibility break with the version you go back to.
+Instead of the release notes of the target version, read the <<rolling-update-release-notes,`Rolling update from` line>> in the release notes of the version the cluster runs now: it must say `yes`, and the version you go back to must be at or above the version it gives.
 
 A rolling rollback works between two versions that both contain the cluster version check and that can run together according to <<rolling-update-rule,the rule above>>.
 Rolling back to a version that does not contain the check needs a <<recreate,Recreate>>.
@@ -231,7 +241,7 @@ Rolling back to a version that does not contain the check needs a <<recreate,Rec
 
 Do a <<recreate,Recreate>> instead of a rolling update when:
 
-* the older version is below the lower bound of the newer one, for example when the release notes of the target version announce that it raises the bound above your current version;
+* the older version is below the lower bound of the newer one, which the <<rolling-update-release-notes,`Rolling update from` line>> of the newer one gives, or this line says `no`;
 * neither version contains the cluster version check (both are older than the first maintenance version listed in <<rolling-update-rule>>);
 * you roll back to a version that does not contain the check;
 * the version check mode is `strict` and the two versions differ.
@@ -279,7 +289,7 @@ BONITA_PLATFORM_CLUSTER_VERSIONCHECK=strict
 
 A node that cannot run with the other nodes of the cluster does not start.
 Its log gives its version, its lower bound and the version check mode, then lists each node it cannot run with, and the reason.
-For example, a node of version {javadocVersion}.14 whose lower bound is {javadocVersion}.13 logs, in a cluster with a node of version {javadocVersion}.12:
+For example, a node of version {javadocVersion}.14 whose lower bound is {javadocVersion}.13 logs, in a cluster with a node of version {javadocVersion}.12 (the version numbers are illustrative):
 
 [source,text,subs="+attributes"]
 ----
@@ -288,12 +298,15 @@ Node cannot be started: this node (version {javadocVersion}.14, lower bound {jav
 Two versions can run in the same cluster only when the older one is at or above the cluster compatibility lower bound of the newer one (or, in strict mode, when they are the same). Stop all the nodes, then start them with the new version (Recreate), instead of a rolling update.
 ----
 
-The parenthesis after each version only says how the starting node learned that version: you have nothing to configure.
+You have nothing to configure for the parenthesis after each version.
 
 What to do depends on the reason given for each listed node:
 
-* `below the lower bound` of this node, `newer than this node, and its lower bound is unknown`, or, in strict mode, `strict mode requires the same version on every node`: the two versions cannot run together. Do a <<recreate,Recreate>>.
+* `below the lower bound` of this node, or `newer than this node, and its lower bound is unknown`: the two versions cannot run together. Do a <<recreate,Recreate>>.
+* `its lower bound <bound> is above the version of this node`: this node is older than the listed node allows, for example during a rolling rollback below the bound of the version the cluster runs. Start this node with a version at or above that bound, or do a <<recreate,Recreate>>.
+* `strict mode requires the same version on every node`: the refusal comes from the <<rolling-update-version-check,version check mode>> of this node. If `strict` is intended, do a <<recreate,Recreate>>. Otherwise, set the mode to `compatible` on this node, then start it again.
 * `it does not publish its version and did not answer when asked for it`: the listed node did not answer in time, for example because it is frozen or overloaded. The versions may be compatible, although the message advises a Recreate: check that the listed node is running and responds, or stop it, then start this node again.
-* `unreadable version` or `incomplete member attributes`: the listed node publishes version information that official Bonita binaries do not produce. Starting this node again does not help: restart the listed node with the official binaries of its version, then start this node again.
+* `unreadable version` or `incomplete member attributes`: the version information of the listed node cannot be read, which official Bonita binaries do not cause. Starting this node again does not help: restart the listed node with the official binaries of its version, then start this node again.
+* `the version or the lower bound of this node cannot be read`: start this node with the official binaries of its version.
 
 When the message ends with `No version is incompatible: start this node again.`, the start was interrupted, or the cluster went through a split-brain merge during the check: start the node again.
