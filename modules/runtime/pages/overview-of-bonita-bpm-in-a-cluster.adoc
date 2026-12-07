@@ -2,18 +2,48 @@
 :page-aliases: ROOT:overview-of-bonita-bpm-in-a-cluster.adoc
 :description: Learn how to achieve High availability by setting up Bonita Platform in cluster.
 // Rolling update: maintenance numbers N of each Bonita version ({bonitaVersion}-uN is technical version {javadocVersion}.N).
-// Each version branch keeps its own ifeval block below, after the SET-ME defaults and before the derived lines, with the
-// numbers of its line (TBD while its entry number is unknown, never an empty value); a branch without one shows SET-ME.
-// Add the block in the commit that brings this page to the branch or changes its version: the merge commit of a merge-up
-// (git merge --no-commit, then add the block), or the antora.yml bump of a new branch. The "Check placeholders" workflow
-// only flags the page after the push and does not prevent publication. See "Cluster rolling update" in CLAUDE.md.
-// TODO(BPA-1083): at release, replace TBD with the first maintenance number that contains the cluster version check,
-// together with the TODO(BPA-1083) of ROOT:release-notes.adoc. Delete only this TODO.
+// The ifeval blocks of all version branches live here, on 2024.1, after the SET-ME defaults and before the derived lines,
+// and merge up with the page; edit them on 2024.1. TBD for a number still unknown, never an empty value. A branch without
+// a block shows SET-ME: add the block of a new branch on 2024.1 before the nightly merge-up reaches it, or in the new
+// branch's antora.yml bump. The "Check placeholders" workflow only flags the page after the push and does not prevent
+// publication. See "Cluster rolling update" in CLAUDE.md.
+// TODO(BPA-1083): blocks still holding TBD: 2024.1 (entry); 2024.2, 2024.3, 2025.1, 2025.2, 2026.1, 2026.2 (entry and
+// lower bound); 2027.1 (lower bound). When a line releases its first maintenance version with the cluster version check,
+// set its entry number, and its lower bound from the rolling update line of its release notes, then remove it from this
+// list; for 2024.1, do it with the TODO(BPA-1083) of ROOT:release-notes.adoc. Delete this TODO when the list is empty.
 :rollingUpdateEntryPatch: SET-ME
 :rollingUpdateLowerBoundPatch: SET-ME
 ifeval::["{bonitaVersion}" == "2024.1"]
 :rollingUpdateEntryPatch: TBD
 :rollingUpdateLowerBoundPatch: 9
+endif::[]
+ifeval::["{bonitaVersion}" == "2024.2"]
+:rollingUpdateEntryPatch: TBD
+:rollingUpdateLowerBoundPatch: TBD
+endif::[]
+ifeval::["{bonitaVersion}" == "2024.3"]
+:rollingUpdateEntryPatch: TBD
+:rollingUpdateLowerBoundPatch: TBD
+endif::[]
+ifeval::["{bonitaVersion}" == "2025.1"]
+:rollingUpdateEntryPatch: TBD
+:rollingUpdateLowerBoundPatch: TBD
+endif::[]
+ifeval::["{bonitaVersion}" == "2025.2"]
+:rollingUpdateEntryPatch: TBD
+:rollingUpdateLowerBoundPatch: TBD
+endif::[]
+ifeval::["{bonitaVersion}" == "2026.1"]
+:rollingUpdateEntryPatch: TBD
+:rollingUpdateLowerBoundPatch: TBD
+endif::[]
+ifeval::["{bonitaVersion}" == "2026.2"]
+:rollingUpdateEntryPatch: TBD
+:rollingUpdateLowerBoundPatch: TBD
+endif::[]
+ifeval::["{bonitaVersion}" == "2027.1"]
+:rollingUpdateEntryPatch: 0
+:rollingUpdateLowerBoundPatch: TBD
 endif::[]
 :rollingUpdateEntryVersion: {bonitaVersion}-u{rollingUpdateEntryPatch} ({javadocVersion}.{rollingUpdateEntryPatch})
 :rollingUpdateLowerBound: {bonitaVersion}-u{rollingUpdateLowerBoundPatch} ({javadocVersion}.{rollingUpdateLowerBoundPatch})
