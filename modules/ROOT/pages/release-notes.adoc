@@ -111,12 +111,16 @@ request of that session.
 * When `cors-allowed-origins` is not set in `keycloak-oidc.json` (the default), Bonita now refuses the cross-origin
 requests that use the session cookie of the user logged in to Bonita in the browser, unless the `allowed-origins` claim
 of the access token of this session lists their origin. Cross-origin requests that send their own access token are
-still accepted, unless they also send the cookie of a session logged in for another user. Bonita logs a warning naming
-the origin of the first refused request of each origin. See
+still accepted, unless they also send the cookie of a session logged in for another user or to the platform. The first
+time Bonita refuses a request of an origin because `cors-allowed-origins` is not set, it logs a warning naming this
+origin (for at most 100 origins). See
 xref:identity:single-sign-on-with-oidc.adoc#cors-without-allowed-origins[CORS].
 * Before updating, if pages of other origins call the Bonita REST API with the session cookie (with opaque access
 tokens, or with JWT access tokens without an `allowed-origins` claim), list their origins in `cors-allowed-origins`.
-* Requests with the `Origin: null` header (sent by sandboxed pages, for example) no longer get CORS headers.
+Once this property is set, the requests of the origins it does not list are refused, including those that send their
+own access token: list all the origins whose pages call the Bonita REST API.
+* The responses to the requests with the `Origin: null` header (sent by sandboxed pages, for example) no longer get CORS
+headers.
 * Bonita logs a warning when `cors-allowed-origins` contains `*`.
 
 === Fixes in Bonita 2024.3-u13 (2026-11-27)

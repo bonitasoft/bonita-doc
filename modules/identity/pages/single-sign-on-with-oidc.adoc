@@ -88,7 +88,7 @@ Make sure to set the right admin username (property `auth.tenant.admin.username`
  If you need users to be able to log in without having an account on the IDP, you can authorize it by setting the property `oidc.auth.standard.allowed` to true. Users will then be able to log in using the Bonita login page (`/login.jsp`) provided they have a Bonita account and their password is different from their username. +
  If only a limited group of users need to bypass OIDC authentication method you can restrain it by setting the property `oidc.auth.standard.allowed` to false and setting the property `auth.tenant.standard.whitelist` with the list of authorized usernames (comma separated). Otherwise you can keep it commented. +
  Only if you want Bonita logout to perform OpenID logout you can uncomment and configure the properties `oidc.logout.url` and `oidc.logout.url.redirectQuery`. See the <<configure-logout-behaviour, Configure logout behavior>> section for more details about logout. +
- The properties `oidc.bearer.precedence` and `oidc.bearer.session.persistent` (since Bonita 2024.3-u14 (10.2.14)) set how a REST API request sent with an access token uses the session of its cookie. You can keep them commented: see the <<bearer-precedence, Access token and session cookie>> section.
+ Since Bonita 2024.3-u14 (10.2.14), the properties `oidc.bearer.precedence` and `oidc.bearer.session.persistent` set how a REST API request sent with an access token uses the session of its cookie. You can keep them commented: see the <<bearer-precedence, Access token and session cookie>> section.
 
 . In the tenant_engine folder of the existing tenant: `<BUNDLE_HOME>/setup/platform_conf/current/tenants/<TENANT_ID>/tenant_engine/`
   edit the file bonita-tenant-sp-custom.properties as follows:
@@ -438,7 +438,7 @@ If the OIDC provider returns opaque access token (non JWT), then Bonita OIDC cli
 [#bearer-precedence]
 === Access token and session cookie
 
-Since Bonita 2024.3-u14 (10.2.14), a request sent with an access token in the `Authorization` header runs as the user of this token, even when it also sends a session cookie. This is the case, for example, of a client that keeps the cookies of its previous calls, of Swagger UI used in a browser where a user is logged in to Bonita, or of a page that sends its requests with `credentials: 'include'`:
+Since Bonita 2024.3-u14 (10.2.14), a request sent with an access token in the `Authorization` header runs as the user of this token, even when it also sends a session cookie. This is the case, for example, of a client that keeps the cookies of its previous calls, or of a page that sends its requests with `credentials: 'include'`. Such a request is handled as follows:
 
 * The access token is verified on each request. A request with an invalid or expired access token gets a 401 response, even when it also sends the cookie of a valid session. With opaque access tokens, each request calls the UserInfo endpoint of the OIDC provider.
 * When the session of the cookie is logged in for the user of the access token, the request uses this session.
@@ -446,14 +446,14 @@ Since Bonita 2024.3-u14 (10.2.14), a request sent with an access token in the `A
 * When the request sends no session cookie, or the cookie of a session that is not logged in, the user of the access token is logged in.
 * The request does not need the `X-Bonita-API-Token` header (see xref:security:csrf-security.adoc[CSRF security]), unless its session is logged in to the platform.
 
-When `cors-allowed-origins` is not set, a cross-origin request that sends an access token with the cookie of a session logged in for another user is refused before any of this happens, and that session is kept (see <<cors-without-allowed-origins, CORS>>).
+When `cors-allowed-origins` is not set, a cross-origin request that sends an access token with the cookie of a session logged in for another user (or to the platform) is refused before any of this happens, and that session is kept (see <<cors-without-allowed-origins, CORS>>).
 
 Two properties of the file `authenticationManager-config.properties` of the tenant (see <<_configure_bonita_bundle_for_oidc, Configure Bonita Bundle for OIDC>>) change this behavior. They are listed, commented, in the file provided with Bonita:
 
 * `oidc.bearer.session.persistent` (`true` when absent): set it to `false` so that API calls leave no session on the server. The session in which a request logs in the user of its access token is then logged out and invalidated at the end of the request (the response still sets the session cookies, which name a session that no longer exists). A session already logged in for the user of the access token is kept. Use this value only when no browser sends access tokens to Bonita: it also ends a session that is not logged in yet, such as the session of a browser in the middle of an OIDC login.
 * `oidc.bearer.precedence` (`true` when absent): with `false`, a request that sends an access token with the cookie of a session logged in to Bonita runs as the user of this session, whoever the access token names, as before Bonita 2024.3-u14 (10.2.14). Its write requests need the `X-Bonita-API-Token` header. A warning is written in the logs. This value is not recommended.
 
-Only the `Authorization` header is concerned: a request authenticated with an access token in the URL (see `ignore-oauth-query-parameter`) or with Basic credentials (`enable-basic-auth`) runs as the user of the session of its cookie when this session is logged in to Bonita, and its write requests need the `X-Bonita-API-Token` header.
+Only access tokens sent in the `Authorization: Bearer` header are concerned: a request authenticated with an access token in the URL (see `ignore-oauth-query-parameter`) or with Basic credentials (`enable-basic-auth`) runs as the user of the session of its cookie when this session is logged in to Bonita, and its write requests then need the `X-Bonita-API-Token` header.
 
 [WARNING]
 ====
@@ -481,19 +481,19 @@ Additionally (since Bonita 2024.3-u5), you can configure the `cors-allowed-origi
   "cors-allowed-origins": "https://example.com,https://app.example.com",
 ----
 
-When `cors-allowed-origins` is set, the cross-origin requests of the other origins are refused. In all cases, when a JWT access token has an `allowed-origins` claim (see <<cors-idp, Configure the Identity Provider>>), this claim must list the origin of the request, or contain `*`.
+When `cors-allowed-origins` is set, the cross-origin requests of the origins it does not list are refused, including the requests that send their own access token: list all the origins whose pages call the Bonita REST API. In all cases, when a JWT access token has an `allowed-origins` claim (see <<cors-idp, Configure the Identity Provider>>), this claim must list the origin of the request, or contain `*`.
 
 [#cors-without-allowed-origins]
 When `cors-allowed-origins` is not set, since Bonita 2024.3-u14 (10.2.14), Bonita accepts a cross-origin request only in these cases:
 
-* The request sends its own credential, such as an access token in the `Authorization` header, with no session cookie, or with the cookie of a session that is not logged in, or that is logged in for the user of this credential (user names compared exactly). The page that sends it then acts only as the user of a credential it holds.
-* The request is authenticated by the session cookie of the user logged in to Bonita in the browser, and the access token of this session (a JWT) has an `allowed-origins` claim that lists the origin of the request. With opaque access tokens, or JWT access tokens without this claim, such requests are refused: list the origins of the trusted pages that send them in `cors-allowed-origins`.
+* The request sends its own credential, such as an access token in the `Authorization` header, with no session cookie, or with the cookie of a session that is not logged in, or that is logged in for the user of this credential (user names compared exactly). A session logged in to the platform counts as the session of another user.
+* The request is authenticated by the session cookie of the user logged in to Bonita in the browser, and the access token of this session (a JWT) has an `allowed-origins` claim that lists the origin of the request. With opaque access tokens, or JWT access tokens without this claim, such requests are refused: list the origins of the trusted pages that send them in `cors-allowed-origins`, with the origins of all the other pages that call the Bonita REST API.
 
-Other cross-origin requests are refused (HTTP status 403; `POST`, `PUT` and `DELETE` requests can get 405 instead), and a warning naming the origin is written in the logs the first time a request of this origin is refused. If the pages of this origin are trusted, add it to `cors-allowed-origins`.
+Other cross-origin requests are refused (HTTP status 403; `POST`, `PUT` and `DELETE` requests can get 405 instead). The first time Bonita refuses a request of an origin because `cors-allowed-origins` is not set, it writes a warning naming this origin in the logs (for at most 100 origins). If the pages of this origin are trusted, add it to `cors-allowed-origins`, with all the other origins whose pages call the Bonita REST API.
 
-Requests with the header `Origin: null` (sent by sandboxed pages, for example) never get CORS headers, so their pages cannot read the responses. When `cors-allowed-origins` is not set, such a request is refused when it sends its own credential with the cookie of a session logged in for another user.
+The responses to the requests with the header `Origin: null` (sent by sandboxed pages, for example) get no CORS headers, so these pages cannot read them (the requests themselves are processed). When `cors-allowed-origins` is not set, such a request is refused when it sends its own credential with the cookie of a session logged in for another user or to the platform.
 
-The requests of the pages of Bonita itself are not cross-origin. If Bonita is behind a reverse proxy or a load balancer, make sure Bonita sees the URL requested by the browser (see the warning about reverse proxies in <<_configure_bonita_bundle_for_oidc, Configure Bonita Bundle for OIDC>>). Otherwise, Bonita can take the requests of its own pages for cross-origin requests and refuse them, with the browsers that do not send the `Sec-Fetch-Site` header (only recent browser versions send it, and only over HTTPS).
+The requests of the pages of Bonita itself are not cross-origin. If Bonita is behind a reverse proxy or a load balancer, make sure Bonita sees the URL requested by the browser (see the warning about reverse proxies in <<_configure_bonita_bundle_for_oidc, Configure Bonita Bundle for OIDC>>). Otherwise, Bonita can take the `POST`, `PUT` and `DELETE` requests of its own pages (which send an `Origin` header) for cross-origin requests and refuse them, unless the browser sends the `Sec-Fetch-Site` header. Chrome and Edge send it since version 76, Firefox since version 90 and Safari since version 16.4, and only to HTTPS URLs and `localhost`.
 
 [WARNING]
 ====
