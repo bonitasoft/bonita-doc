@@ -94,16 +94,8 @@ This concerns the following endpoints:
 
 The behaviour remains unchanged, even if some HTTP headers may be slightly different.
 
-== Support matrix changes
-
 
 == Deprecations and removals
-
-=== API deprecations
-
-=== API removals
-
-=== Custom component changes
 
 === Configuration changes
 
