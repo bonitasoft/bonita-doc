@@ -97,9 +97,6 @@ session.
 former behavior (not recommended). Clients that send the access tokens of several users with a single cookie store
 (gateways, backends) should stop sending cookies to Bonita, or set the new property `oidc.bearer.session.persistent` to
 `false`.
-* A write request sent with an access token and the cookie of a session logged in to the platform, or of a session
-logged in to Bonita when `oidc.bearer.precedence` is `false`, now needs the `X-Bonita-API-Token` header, like any other
-request of that session.
 
 ==== OIDC: access tokens in URLs
 
@@ -111,14 +108,12 @@ request of that session.
 * When `cors-allowed-origins` is not set in `keycloak-oidc.json` (the default), Bonita now refuses the cross-origin
 requests that use the session cookie of the user logged in to Bonita in the browser, unless the `allowed-origins` claim
 of the access token of this session lists their origin. Cross-origin requests that send their own access token are
-still accepted, unless they also send the cookie of a session logged in for another user or to the platform. The first
-time Bonita refuses a request of an origin because `cors-allowed-origins` is not set, it logs a warning naming this
-origin (for at most 100 origins). See
+still accepted, unless they also send the cookie of a session logged in for another user or to the platform. Bonita
+logs a warning naming the refused origins. See
 xref:identity:single-sign-on-with-oidc.adoc#cors-without-allowed-origins[CORS].
 * Before updating, if pages of other origins call the Bonita REST API with the session cookie (with opaque access
-tokens, or with JWT access tokens without an `allowed-origins` claim), list their origins in `cors-allowed-origins`.
-Once this property is set, the requests of the origins it does not list are refused, including those that send their
-own access token: list all the origins whose pages call the Bonita REST API.
+tokens, or with JWT access tokens without an `allowed-origins` claim), list in `cors-allowed-origins` all the origins
+whose pages call the Bonita REST API: once set, this property refuses the other origins, even with an access token.
 * The responses to the requests with the `Origin: null` header (sent by sandboxed pages, for example) no longer get CORS
 headers.
 * Bonita logs a warning when `cors-allowed-origins` contains `*`.
