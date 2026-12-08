@@ -87,7 +87,8 @@ Make sure to set the right admin username (property `auth.tenant.admin.username`
  The value must be the same as in the file *bonita-tenant-sp-custom.properties*. +
  If you need users to be able to log in without having an account on the IDP, you can authorize it by setting the property `oidc.auth.standard.allowed` to true. Users will then be able to log in using the Bonita login page (`/login.jsp`) provided they have a Bonita account and their password is different from their username. +
  If only a limited group of users need to bypass OIDC authentication method you can restrain it by setting the property `oidc.auth.standard.allowed` to false and setting the property `auth.tenant.standard.whitelist` with the list of authorized usernames (comma separated). Otherwise you can keep it commented. +
- Only if you want Bonita logout to perform OpenID logout you can uncomment and configure the properties `oidc.logout.url` and `oidc.logout.url.redirectQuery`. See the <<configure-logout-behaviour, Configure logout behavior>> section for more details about logout.
+ Only if you want Bonita logout to perform OpenID logout you can uncomment and configure the properties `oidc.logout.url` and `oidc.logout.url.redirectQuery`. See the <<configure-logout-behaviour, Configure logout behavior>> section for more details about logout. +
+ Since Bonita 2024.3-u14 (10.2.14), the properties `oidc.bearer.precedence` and `oidc.bearer.session.persistent` set how a REST API request sent with an access token uses the session of its cookie. You can keep them commented: see the <<bearer-precedence, Access token and session cookie>> section.
 
 . In the tenant_engine folder of the existing tenant: `<BUNDLE_HOME>/setup/platform_conf/current/tenants/<TENANT_ID>/tenant_engine/`
   edit the file bonita-tenant-sp-custom.properties as follows:
@@ -183,7 +184,7 @@ NOTE: Activating this option means any user authorized by the IdP to access Boni
  ** the `ssl-required` property value may need to be changed if Bonita Runtime and the IdP are not both accessed via HTTPS. Possible values for this property are: `all`, `external`, and `none`. For `all`, all requests must come in via HTTPS. For `external`, only non-private IP addresses must come over via HTTPS. For `none`, no requests are required to come over via HTTPS (not recommended for production). For instance, using Entra ID (formerly Azure AD) as OIDC provider requires this property to be set to `all`.
  ** the `principal-attribute` value indicates the OIDC Tokens attribute/claim to use to be considered as user identifier in the client application. It should match the username in Bonita. Possible values are: `sub`, `preferred_username`, `email`, `name`, `nickname`, `given_name`, `family_name`, `middle_name`, `profile`. Using another claim is also possible as long as it is not part of the specified OIDC token standard claims (which are reserved). If the OIDC provider defines a custom claim whose value matches the username of Bonita accounts, just use this claim's name as value for `principal-attribute`.
  ** `public-client` needs to be set to `false` if the OIDC provider requires the client requests to be authenticated (with a client secret for example). In this case you also need to use the `credentials` property. If this property is set to `true`, then no client Authentication header will be sent to the OIDC provider.
- ** `enable-cors` is required only if you want to be able to use Bonita REST API from a web application located on a different domain from your Bonita installation's. It comes with additional options `cors-max-age`, `cors-allowed-methods`, `cors-allowed-headers`, `cors-exposed-headers` and (since Bonita 2024.3-u5), `cors-allowed-origins`. You can check the https://www.keycloak.org/docs/{keycloakDocumentationVersion}/securing_apps/index.html#_java_adapter_config[Keycloak client adapter config documentation] for more information.
+ ** `enable-cors` is required only if you want to be able to use Bonita REST API from a web application located on a different domain from your Bonita installation's. It comes with additional options `cors-max-age`, `cors-allowed-methods`, `cors-allowed-headers`, `cors-exposed-headers` and (since Bonita 2024.3-u5), `cors-allowed-origins`. You can check the https://www.keycloak.org/docs/{keycloakDocumentationVersion}/securing_apps/index.html#_java_adapter_config[Keycloak client adapter config documentation] for more information. See the <<_cors, CORS>> section for the cross-origin requests Bonita accepts, which depend on `cors-allowed-origins`.
  ** `credentials` defines the https://openid.net/specs/openid-connect-core-1_0.html#ClientAuthentication[authentication method] used for token requests to the OIDC provider when Bonita client is configured with a confidential access type to the OIDC provider (`public-client` is set to `false`). You can set this property with an object containing just a `secret` (in this case `client_secret_basic` authentication method is used) or, since Bonita 2022.1-u6, you can specify the authentication method explicitly (for older versions see the https://www.keycloak.org/docs/{keycloakDocumentationVersion}/securing_apps/index.html#_client_authentication_adapter[Keycloak client authentication documentation] for the configuration of this property). Supported keys are: `client-secret-basic`, `client-secret-post`, `client-secret-jwt` (or `secret-jwt`), `private-key-jwt` (or `jwt`). Here are some examples:
 +
 ----
@@ -227,6 +228,7 @@ NOTE: Activating this option means any user authorized by the IdP to access Boni
   *** `truststore` path to a truststore file for OIDC provider servers requiring HTTPS. It should contain one or more trusted host certificates or certificate authorities. You can create this truststore by extracting the public certificate of the OIDC server's SSL keystore. This property is mandatory if you OIDC provider requires HTTPS unless you set `disable-trust-manager` property to `true`. If the truststore requires a password, you also need to add the property `truststore-password`.
   *** `client-keystore` path to a keystore file containing client certificate for two-way SSL when the OIDC client adapter makes HTTPS requests to the OIDC provider server. You also need to add the properties `client-keystore-password` (password for the client keystore) and  `client-key-password` (password for the client's key).
   *** `verify-token-audience` can be set to `true` to verify, when accessing the REST API with a Bearer authentication, that the access token audience (`aud` claim) contains the client Id (`resource` property). In Authorization Code Flow, this verification is always done and cannot be disabled.
+  *** `ignore-oauth-query-parameter`: since Bonita 2024.3-u14 (10.2.14), Bonita ignores an access token passed in the `access_token` query parameter of a URL and only accepts it in the `Authorization` header. Set this property to `false` to accept it in the URL again (not recommended, a warning is written in the logs).
   *** `confidential-port` can be used to force the port in the redirect-uri sent to the OIDC provider when exchanging a code for a token (setting the value of this property to 443 when Bonita is accessed via HTTPS (`ssl-required` is set to `all` or `external`) will result in the port not being added to the redirect-uri. This can help to avoid having a port 0 wrongly added to the redirect-uri).
   *** `redirect-rewrite-rules` can be used to modify the path section of the redirect URI sent to the OIDC provider with the authentication or code exchange requests. By default the URI sent is the request URI as seen by Bonita OIDC module, but if Bonita is behind a reverse proxy for example, the path of the URI seen by Bonita OIDC module may be the one of the internal URI used by the reverse proxy and not the one of URI the OIDC provider needs to redirect the user agent (web browser) to. The value of this property is an object where each attribute key is a regular expression to which the Redirect URI path is to be matched and the attribute value is the replacement String. The other parts of the URI like the protocol, domain, port or query string cannot be modified. Here is an example removing "/bonita" from the redirect URI:
 +
@@ -424,8 +426,36 @@ Once you obtained the Access token, you can make your REST API request in a norm
 
 [NOTE]
 ====
+Since Bonita 2024.3-u14 (10.2.14), an access token passed in the `access_token` query parameter of the URL is ignored (see `ignore-oauth-query-parameter`).
+====
+
+[NOTE]
+====
 
 If the OIDC provider returns opaque access token (non JWT), then Bonita OIDC client module will use UserInfo OIDC endpoint to validate the token and retrieve the user claims. Make sure the property `user-info-url` is correct in the file `keycloak-oidc.json`.
+====
+
+[#bearer-precedence]
+=== Access token and session cookie
+
+Since Bonita 2024.3-u14 (10.2.14), a request sent with an access token in the `Authorization` header runs as the user of this token, even when it also sends a session cookie. This is the case, for example, of a client that keeps the cookies of its previous calls, or of a page that sends its requests with `credentials: 'include'`. Such a request is handled as follows:
+
+* A request with an invalid or expired access token gets a 401 response, even when it also sends the cookie of a valid session.
+* When the session of the cookie is logged in for the user of the access token, the request uses this session.
+* When the session of the cookie is logged in for another user, this session is ended for every client that uses it, and the user of the access token is logged in.
+* When the request sends no session cookie, or the cookie of a session that is not logged in, the user of the access token is logged in.
+* The request does not need the `X-Bonita-API-Token` header (see xref:security:csrf-security.adoc[CSRF security]), unless its session is logged in to the platform.
+
+Two properties of the file `authenticationManager-config.properties` of the tenant (see <<_configure_bonita_bundle_for_oidc, Configure Bonita Bundle for OIDC>>) change this behavior:
+
+* `oidc.bearer.session.persistent` (`true` when absent): set it to `false` so that API calls leave no session on the server. The session in which a request logs in the user of its access token is then logged out and invalidated at the end of the request. A session already logged in for the user of the access token is kept. Use this value only when no browser sends access tokens to Bonita.
+* `oidc.bearer.precedence` (`true` when absent): with `false`, a request that sends an access token with the cookie of a session logged in to Bonita runs as the user of this session, whoever the access token names, as before Bonita 2024.3-u14 (10.2.14). Its write requests need the `X-Bonita-API-Token` header. This value is not recommended.
+
+Access tokens in the URL (see `ignore-oauth-query-parameter`) and Basic credentials (`enable-basic-auth`) keep the former behavior, as with `oidc.bearer.precedence` set to `false`.
+
+[WARNING]
+====
+A client that sends the access tokens of several users with a single cookie store (for example a gateway or a backend that relays the requests of its users) makes its users end each other's sessions. Such a client should not send cookies to Bonita, or `oidc.bearer.session.persistent` should be set to `false`.
 ====
 
 === CORS
@@ -443,22 +473,37 @@ In the file *keycloak-oidc.json*, make sure the property `enable-cors` is set to
   "cors-exposed-headers": "Access-Control-Allow-Origin,Access-Control-Allow-Credentials,x-bonita-api-token,content-type",
 ----
 
-Additionally (since Bonita 2024.3-u5), you can configure the `cors-allowed-origins` property to explicitly specify which origins are allowed to make cross-origin requests:
+Additionally (since Bonita 2024.3-u5), you can configure the `cors-allowed-origins` property to explicitly specify which origins are allowed to make cross-origin requests. Its value is a comma-separated list of origins (scheme, host, and port when it is not the default one, without path or trailing slash), each one compared exactly with the `Origin` header of the requests:
 
 ----
   "cors-allowed-origins": "https://example.com,https://app.example.com",
 ----
 
-[NOTE]
+When `cors-allowed-origins` is set, the cross-origin requests of the origins it does not list are refused, including the requests that send their own access token: list all the origins whose pages call the Bonita REST API. In all cases, when a JWT access token has an `allowed-origins` claim (see <<cors-idp, Configure the Identity Provider>>), this claim must list the origin of the request, or contain `*`.
+
+[#cors-without-allowed-origins]
+When `cors-allowed-origins` is not set, since Bonita 2024.3-u14 (10.2.14), Bonita accepts a cross-origin request only in these cases:
+
+* The request sends its own credential, such as an access token in the `Authorization` header, with no session cookie, or with the cookie of a session that is not logged in, or that is logged in for the user of this credential (user names compared exactly). A session logged in to the platform counts as the session of another user.
+* The request is authenticated by the session cookie of the user logged in to Bonita in the browser, and the access token of this session (a JWT) has an `allowed-origins` claim that lists the origin of the request. With opaque access tokens, or JWT access tokens without this claim, such requests are refused.
+
+Other cross-origin requests are refused (HTTP status 403 or 405). The first time Bonita refuses a request of an origin because `cors-allowed-origins` is not set, it writes a warning naming this origin in the logs. If the pages of this origin are trusted, add it to `cors-allowed-origins`, with all the other origins whose pages call the Bonita REST API.
+
+Requests with the header `Origin: null` (sent by sandboxed pages, for example) get no CORS headers in their responses, so these pages cannot read them.
+
+The requests of the pages of Bonita itself are not cross-origin. If Bonita is behind a reverse proxy or a load balancer, make sure Bonita sees the URL requested by the browser (see the warning about reverse proxies in <<_configure_bonita_bundle_for_oidc, Configure Bonita Bundle for OIDC>>). Otherwise, Bonita can take the `POST`, `PUT` and `DELETE` requests of its own pages (which send an `Origin` header) for cross-origin requests and refuse them, unless the browser sends the `Sec-Fetch-Site` header. Chrome and Edge send it since version 76, Firefox since version 90 and Safari since version 16.4, and only to HTTPS URLs and `localhost`.
+
+[WARNING]
 ====
-The `cors-allowed-origins` property is particularly useful when your Identity Provider issues opaque (non-JWT) access tokens. In this case, Bonita cannot extract allowed origins from the token itself and relies on this configuration property instead. If you use `*` as a value, all origins will be allowed. If this property is not set, Bonita will rely on the allowed origins configured in the Identity Provider (via the JWT token's `allowed-origins` claim) or allow all origins for opaque tokens.
+Do not use `*` in `cors-allowed-origins`, nor as allowed web origin of the Bonita client in the Identity Provider. List the origins of the trusted pages instead. Bonita writes a warning in the logs when it finds `*` in either place.
 ====
 
-You don't need to configure any xref:security:enable-cors-in-tomcat-bundle.adoc#_add_cors_filter[additional CORS filter] (which is the way to handle CORS when Bonita web application is not configured for Authentication with OIDC). Also make sure to update the xref:security:enable-cors-in-tomcat-bundle.adoc#_choose_cookies_samesite_policy[sameSiteCookies policy] of the Tomcat server and use xref:identity:ssl.adoc[HTTPS on your Bonita server].
+You don't need to configure any xref:security:enable-cors-in-tomcat-bundle.adoc#_add_cors_filter[additional CORS filter] (which is the way to handle CORS when Bonita web application is not configured for Authentication with OIDC). If pages of another site call Bonita REST API with the session cookie rather than with an access token, also update the xref:security:enable-cors-in-tomcat-bundle.adoc#_choose_cookies_samesite_policy[sameSiteCookies policy] of the Tomcat server and use xref:identity:ssl.adoc[HTTPS on your Bonita server].
 
+[#cors-idp]
 ==== Configure the Identity Provider
 
-In your OIDC identity provider (IdP) configuration, you should make sure the `bonita` OIDC Service Provider declares the URLs of the domains where the pages requiring calls to Bonita REST API are hosted (or `*` if you want to allow all origins) as `Allowed CORS web origins`.
+In your OIDC identity provider (IdP) configuration, you should make sure the `bonita` OIDC Service Provider declares the URLs of the domains where the pages requiring calls to Bonita REST API are hosted as `Allowed CORS web origins` (avoid `*`, see above). Bonita reads them in the `allowed-origins` claim of the JWT access tokens, which Keycloak issues. If your IdP does not issue this claim, list these origins in `cors-allowed-origins`.
 
 
 [.troubleshooting-title]
