@@ -86,17 +86,17 @@ Note that this new API is now also available in the Community edition and provid
 
 ==== OIDC: access token and session cookie
 
-* A REST API request sent with an access token in the `Authorization` header now runs as the user of this token, even
-when it also sends a session cookie. Before, when the session of the cookie was logged in to Bonita, the request ran as
-the user of this session, whoever the access token named. A session logged in for another user is now ended, for every
-client that uses it. See xref:identity:single-sign-on-with-oidc.adoc#bearer-precedence[Access token and session cookie].
+* A REST API request sent with an access token in the `Authorization: Bearer` header now runs as the user of this
+token, even when it also sends a session cookie. Before, when the session of the cookie was logged in to Bonita, the
+request ran as the user of this session, whoever the access token named. A session logged in for another user is now
+ended, for every client that uses it.
+See xref:identity:single-sign-on-with-oidc.adoc#bearer-precedence[Access token and session cookie].
 * A request with an invalid or expired access token is now refused (401) even when it also sends the cookie of a valid
-session. The access token is verified on each request: with opaque access tokens, each request calls the UserInfo
-endpoint of the identity provider.
-* Clients that send the access tokens of several users with a single cookie store (gateways, backends) should stop
-sending cookies to Bonita, or set the new property `oidc.bearer.session.persistent` to `false` in
-`authenticationManager-config.properties`. The new property `oidc.bearer.precedence`, set to `false`, restores the
-former behavior (not recommended).
+session.
+* The new property `oidc.bearer.precedence`, set to `false` in `authenticationManager-config.properties`, restores the
+former behavior (not recommended). Clients that send the access tokens of several users with a single cookie store
+(gateways, backends) should stop sending cookies to Bonita, or set the new property `oidc.bearer.session.persistent` to
+`false`.
 * A write request sent with an access token and the cookie of a session logged in to the platform, or of a session
 logged in to Bonita when `oidc.bearer.precedence` is `false`, now needs the `X-Bonita-API-Token` header, like any other
 request of that session.
