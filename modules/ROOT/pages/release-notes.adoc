@@ -79,11 +79,12 @@ Bonita logs a warning when it is still `idp`.
 [[v2025.2-u13-security-fixes]]
 *Security fixes*
 
-* CVE-816: Zip Slip path traversal in BusinessArchiveFactory BAR extraction (arbitrary file write via process deploy) (public CVE TBD, fill manually)
-* CVE-818: keycloak-saml-adapter-core - A flaw was found in the SAML adapter component of Keycloak, which is used to secure applica (public CVE-2026-93998)
+* CVE-816: Zip Slip path traversal in BusinessArchiveFactory BAR extraction (arbitrary file write via process deploy) +
+_We would like to thank Lubin Leclanche for reporting this issue to us._
+* CVE-818: keycloak-saml-adapter-core - A flaw was found in the SAML adapter component of Keycloak, which is used to secure app (public CVE-2026-93998)
 * CVE-823: openjdk - Integer underflow in the AVX-512 Base64 padding path leads to a heap overflow inside the JVM (public CVE-2026-114938)
-* CVE-897: postgresql - pgjdbc column label interner slows down with colliding labels (public XRAY-1175758)
-* CVE-898: A single request without login can exhaust the Java heap: unbounded body copies in the CSRF filter (non-POST multipart) (public CVE TBD, fill manually)
+* CVE-897: postgresql - pgjdbc column label interner slows down with colliding labels (public GHSA-5hpm-qxj5-h4ww)
+* CVE-898: A single request without login can exhaust the Java heap: unbounded body copies in the CSRF filter (non-POST multipart)
 
 === Fixes in Bonita 2025.2-u12 (2026-11-06)
 
