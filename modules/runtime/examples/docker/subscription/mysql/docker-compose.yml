@@ -1,11 +1,15 @@
-# Example on how to use MySQL (latest available version) with a Subscription edition of Bonita
+# Example on how to use MySQL 8.0 with a Subscription edition of Bonita
+# Set the passwords used below in your environment or in a .env file next to this file: Compose refuses to start without them
 services:
   bonita-db:
-    image: bonitasoft/bonita-mysql:latest
+    image: bonitasoft/bonita-mysql:8.0.46
     ports:
-      - "3306:3306"
+      # published on this host only, for the Setup Tool: remove the ports entry if you do not need it
+      - "127.0.0.1:3306:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: my-secret-pw
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
+      BONITA_DB_PASSWORD: ${BONITA_DB_PASSWORD:?set BONITA_DB_PASSWORD}
+      BUSINESS_DATA_DB_PASSWORD: ${BUSINESS_DATA_DB_PASSWORD:?set BUSINESS_DATA_DB_PASSWORD}
     restart: always
 
   # In case you have built an Application, use instead as example:
@@ -27,10 +31,12 @@ services:
       - DB_PORT=3306
       - DB_NAME=bonita
       - DB_USER=bonita
-      - DB_PASS=bpm
+      - DB_PASS=${BONITA_DB_PASSWORD:?set BONITA_DB_PASSWORD}
       - BIZ_DB_NAME=business_data
       - BIZ_DB_USER=business_data
-      - BIZ_DB_PASS=bpm
+      - BIZ_DB_PASS=${BUSINESS_DATA_DB_PASSWORD:?set BUSINESS_DATA_DB_PASSWORD}
+      - BONITA_RUNTIME_ADMIN_PASSWORD=${BONITA_RUNTIME_ADMIN_PASSWORD:?set BONITA_RUNTIME_ADMIN_PASSWORD}
+      - PLATFORM_PASSWORD=${PLATFORM_PASSWORD:?set PLATFORM_PASSWORD}
     restart: on-failure:2
     depends_on:
       bonita-db:

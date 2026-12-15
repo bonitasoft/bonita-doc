@@ -148,7 +148,12 @@ Postgres::
 --
 [source,shell]
 ----
-docker run -d --name bonita-postgres -p 5432:5432 bonitasoft/bonita-postgres:15.4
+docker run -d --name bonita-postgres \
+  -e 'POSTGRES_PASSWORD=<superuser password>' \
+  -e 'BONITA_DB_PASSWORD=<bonita user password>' \
+  -e 'BUSINESS_DATA_DB_PASSWORD=<business_data user password>' \
+  -p 127.0.0.1:5432:5432 \
+  bonitasoft/bonita-postgres:16.16
 ----
 --
 
@@ -157,7 +162,12 @@ MySQL::
 --
 [source,shell]
 ----
-docker run -d --name bonita-mysql -p 3306:3306 bonitasoft/bonita-mysql:8.0.33
+docker run -d --name bonita-mysql \
+  -e MYSQL_ROOT_PASSWORD=<root password> \
+  -e BONITA_DB_PASSWORD=<bonita user password> \
+  -e BUSINESS_DATA_DB_PASSWORD=<business_data user password> \
+  -p 127.0.0.1:3306:3306 \
+  bonitasoft/bonita-mysql:8.0.46
 ----
 --
 
@@ -166,10 +176,19 @@ SQL Server::
 --
 [source,shell]
 ----
-docker run -d --name bonita-sqlserver -p 1433:1433 bonitasoft/bonita-sqlserver:2022-CU21
+docker run -d --name bonita-sqlserver \
+  -e MSSQL_SA_PASSWORD=<sa password> \
+  -e BONITA_DB_PASSWORD=<bonita user password> \
+  -e BUSINESS_DATA_DB_PASSWORD=<business_data user password> \
+  -p 127.0.0.1:1433:1433 \
+  bonitasoft/bonita-sqlserver:2022-CU28
 ----
 --
 ====
+
+`BONITA_DB_PASSWORD` and `BUSINESS_DATA_DB_PASSWORD` set the passwords of the `bonita` and `business_data` database users: give the same values to the Bonita container as `DB_PASS` and `BIZ_DB_PASS`. The images support them from `bonitasoft/bonita-postgres:16.16`, `bonitasoft/bonita-mysql:8.0.46` and `bonitasoft/bonita-sqlserver:2022-CU28`; earlier images always use the password `bpm`. The SQL Server `sa` password needs at least 8 characters, from three of: uppercase letters, lowercase letters, digits and symbols.
+
+The database port is published on `127.0.0.1` only: the database is reachable from this host, for example by the Setup Tool, but not from other machines.
 
 ===== Using Docker Compose
 
@@ -224,7 +243,24 @@ include::example$docker/subscription/sqlserver/docker-compose.yml[]
 =====
 ====
 
-To execute it, first create a file `docker-compose.yml` with a content above, then run the command:
+To execute it, first create a file `docker-compose.yml` with a content above. Then set the passwords it uses, for example in a `.env` file next to it: Compose refuses to start without them.
+
+[source,properties]
+----
+POSTGRES_PASSWORD=<superuser password>
+BONITA_DB_PASSWORD=<bonita user password>
+BUSINESS_DATA_DB_PASSWORD=<business_data user password>
+BONITA_RUNTIME_ADMIN_PASSWORD=<runtime administrator password>
+PLATFORM_PASSWORD=<platform administrator password>
+----
+
+With MySQL, set `MYSQL_ROOT_PASSWORD` instead of `POSTGRES_PASSWORD`, and with SQL Server, `MSSQL_SA_PASSWORD`. `BONITA_RUNTIME_ADMIN_PASSWORD` and `PLATFORM_PASSWORD` are described in <<start-bonita-custom-credentials, Start Bonita with custom security credentials>>.
+
+If you already started an earlier version of these examples from the same folder, the database passwords are not changed by setting the environment variables: Compose reuses the existing database.
+
+WARNING: Run `docker compose down -v` first *only for disposable databases*: it permanently deletes the database volumes, including runtime and business data. If you need to keep the data, back it up and update the existing database users' passwords to match the environment variables instead.
+
+Then run the command:
 
 [source,shell]
 ----
@@ -656,7 +692,7 @@ Setup tool can be used outside the Docker container directly by downloading the 
 
 [NOTE]
 ====
-The Setup Tool requires access to the database. Because of that, if the database is running inside a Docker container, the dedicated port must be exposed to the host.
+The Setup Tool requires access to the database. Because of that, if the database is running inside a Docker container, the dedicated port must be published to the host. The examples above publish it on `127.0.0.1` only, so that the database is not reachable from other machines.
 ====
 
 See the xref:runtime:bonita-platform-setup.adoc#update_platform_conf[Setup Tool page] for more information.
