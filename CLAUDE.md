@@ -23,7 +23,7 @@ The repository follows an Antora-based structure:
 This repository uses **version-based branches** (not main/master):
 - Current working branch: **2024.1**
 - Main stable branch for PRs: **2022.2**
-- Active branches: 2022.1, 2022.2, 2023.1, 2023.2, 2024.1, 2024.2, 2024.3, 2025.1, 2025.2, 2026.1, 2026.2, 2027.1
+- Active branches: 2023.2, 2024.1, 2024.2, 2024.3, 2025.1, 2025.2, 2026.1, 2026.2, 2027.1
 
 When creating PRs, target the appropriate version branch based on the work context.
 
