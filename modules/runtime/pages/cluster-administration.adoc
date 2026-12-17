@@ -1,6 +1,6 @@
 = Cluster administration
 :page-aliases: ROOT:cluster-administration.adoc
-:description: [NOTE]
+:description: Discover how to administer a Bonita cluster: back it up, monitor and deploy processes, manage the organization, update it and troubleshoot it.
 
 [NOTE]
 ====
