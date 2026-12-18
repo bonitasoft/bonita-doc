@@ -1,4 +1,4 @@
-= Dependencies for Bonita Portal-JS 10.4.13
+= Dependencies for Bonita Portal-JS 10.4.14
 :description: NodeJS Dependencies for Bonita Portal JS project 
 
 
