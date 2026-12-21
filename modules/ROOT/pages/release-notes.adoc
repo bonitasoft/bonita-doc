@@ -99,6 +99,78 @@ Several REST resources were added to support the Task Delegation feature:
 
 == Bug fixes
 
+=== Fixes in Bonita 2026.2-u6 (2026-12-18)
+
+* BPA-1068 - OIDC filter: a REST call carrying user B's bearer and user A's session cookie runs as A, the bearer never read
+* BPA-1070 - OIDC: bearer-only writes to REST resources forwarded to /APIToolkit answer 401, the CSRF check runs again on the forward
+* BPA-1071 - OIDC with opaque access tokens: bearer calls answer 401 after each start until a navigation request resolves the userinfo URL
+
+==== OIDC: access token and session cookie
+
+* A REST API request sent with an access token in the `Authorization: Bearer` header now runs as the user of this
+token, even when it also sends a session cookie. Before, when the session of the cookie was logged in to Bonita, the
+request ran as the user of this session, whoever the access token named. A session logged in for another user is now
+ended, for every client that uses it.
+See xref:identity:single-sign-on-with-oidc.adoc#bearer-precedence[Access token and session cookie].
+* A request with an invalid or expired access token is now refused (401) even when it also sends the cookie of a valid
+session.
+* The new property `oidc.bearer.precedence`, set to `false` in `authenticationManager-config.properties`, restores the
+former behavior (not recommended). Clients that send the access tokens of several users with a single cookie store
+(gateways, backends) should stop sending cookies to Bonita, or set the new property `oidc.bearer.session.persistent` to
+`false`.
+
+==== OIDC: access tokens in URLs
+
+* An access token passed in the `access_token` query parameter of a URL is now ignored unless `keycloak-oidc.json` sets
+`ignore-oauth-query-parameter` to `false` (not recommended). Send the access token in the `Authorization` header.
+
+==== OIDC: cross-origin requests
+
+* When `cors-allowed-origins` is not set in `keycloak-oidc.json` (the default), Bonita now refuses the cross-origin
+requests that use the session cookie of the user logged in to Bonita in the browser, unless the `allowed-origins` claim
+of the access token of this session lists their origin. Cross-origin requests that send their own access token are
+still accepted, unless they also send the cookie of a session logged in for another user or to the platform. Bonita
+logs a warning naming the refused origins. See
+xref:identity:single-sign-on-with-oidc.adoc#cors-without-allowed-origins[CORS].
+* Before updating, if pages of other origins call the Bonita REST API with the session cookie (with opaque access
+tokens, or with JWT access tokens without an `allowed-origins` claim), list in `cors-allowed-origins` all the origins
+whose pages call the Bonita REST API: once set, this property refuses the other origins, even with an access token.
+* The responses to the requests with the `Origin: null` header (sent by sandboxed pages, for example) no longer get CORS
+headers.
+* Bonita logs a warning when `cors-allowed-origins` contains `*`.
+
+==== REST API: query string of the permission checks
+
+* Custom dynamic permission rules now get decoded parameter names and values from `getFilters()`, `getParameters()` and
+`getSearchTerm()`, and `getParameters()` keeps the parameters without a value. A rule that decoded these values itself
+must stop doing so.
+* A REST API call checked by a dynamic permission rule (`check|` entry) is now refused (403) when its query string is
+malformed: a `%` that does not start an escape sequence (send `s=50%25`, not `s=50%`), a character outside ASCII that is
+not encoded, a parameter without a name, or more than 1000 parameters. Pages that build REST API URLs, such as UI
+Designer pages, must encode the values they insert.
+* A filter such as `f=name=a=b` now filters on the whole value `a=b` with every REST API resource.
+
+==== REST API: permission rules on variables
+
+* `GET bpm/archivedCaseVariable`, `GET bpm/activityVariable` and `GET bpm/archivedActivityVariable` now have dynamic
+permission rules, and the rule of `bpm/caseVariable` is stricter:
+** case variables: only the supervisors of the process and the users with the Administrator profile. A supervisor's
+search must be filtered on one case (`f=case_id=<id>`).
+** activity variables: the users who can access the activity (task assigned or pending to them, or executed by them)
+and the supervisors of the process.
+* The applications provided with Bonita are not affected. Check the custom pages and forms that read these resources.
+* Teamwork, Efficiency, Performance and Enterprise editions, existing installations: after the update, stop Bonita, run
+`setup pull`, add the lines below to
+`platform_conf/current/tenant_portal/dynamic-permissions-checks-custom.properties`, run
+`setup push`, then start Bonita (every node of a cluster). Other editions and new installations: nothing to do.
++
+[source,properties]
+----
+GET|bpm/archivedCaseVariable=[profile|Administrator, check|org.bonitasoft.permissions.CaseVariablePermissionRule]
+GET|bpm/activityVariable=[profile|Administrator, check|org.bonitasoft.permissions.ActivityVariablePermissionRule]
+GET|bpm/archivedActivityVariable=[profile|Administrator, check|org.bonitasoft.permissions.ActivityVariablePermissionRule]
+----
+
 === Fixes in Bonita 2026.2-u5 (2026-11-28)
 
 * BPA-687 - NullPointerException in BusinessDataController.getBusinessDataByQuery when a parameterless BDM query is called while DEBUG logging is enabled for org.bonitasoft
