@@ -82,7 +82,11 @@ Note that this new API is now also available in the Community edition and provid
 
 == Bug fixes
 
-=== Fixes in Bonita 2024.3-u14 (TBD)
+=== Fixes in Bonita 2024.3-u14 (2026-12-18)
+
+* BPA-1068 - OIDC filter: a REST call carrying user B's bearer and user A's session cookie runs as A, the bearer never read
+* BPA-1070 - OIDC: bearer-only writes to REST resources forwarded to /APIToolkit answer 401, the CSRF check runs again on the forward
+* BPA-1071 - OIDC with opaque access tokens: bearer calls answer 401 after each start until a navigation request resolves the userinfo URL
 
 ==== OIDC: access token and session cookie
 
