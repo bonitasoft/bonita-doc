@@ -37,6 +37,11 @@ Here is a Bonita Platform version / Technical Id / UI Designer version correspon
 |===
 | Release date | Bonita Platform version | Technical Id | UI Designer version
 
+| 2026-12-18
+| 2025.1-u14
+| 10.3.14
+| 1.19.1
+
 | 2026-11-27
 | 2025.1-u13
 | 10.3.13
