@@ -118,6 +118,38 @@ whose pages call the Bonita REST API: once set, this property refuses the other 
 headers.
 * Bonita logs a warning when `cors-allowed-origins` contains `*`.
 
+==== REST API: query string of the permission checks
+
+* Custom dynamic permission rules now get decoded parameter names and values from `getFilters()`, `getParameters()` and
+`getSearchTerm()`, and `getParameters()` keeps the parameters without a value. A rule that decoded these values itself
+must stop doing so.
+* A REST API call checked by a dynamic permission rule (`check|` entry) is now refused (403) when its query string is
+malformed: a `%` that does not start an escape sequence (send `s=50%25`, not `s=50%`), a character outside ASCII that is
+not encoded, a parameter without a name, or more than 1000 parameters. Pages that build REST API URLs, such as UI
+Designer pages, must encode the values they insert.
+* A filter such as `f=name=a=b` now filters on the whole value `a=b` with every REST API resource.
+
+==== REST API: permission rules on variables
+
+* `GET bpm/archivedCaseVariable`, `GET bpm/activityVariable` and `GET bpm/archivedActivityVariable` now have dynamic
+permission rules, and the rule of `bpm/caseVariable` is stricter:
+** case variables: only the supervisors of the process and the users with the Administrator profile. A supervisor's
+search must be filtered on one case (`f=case_id=<id>`).
+** activity variables: the users who can access the activity (task assigned or pending to them, or executed by them)
+and the supervisors of the process.
+* The applications provided with Bonita are not affected. Check the custom pages and forms that read these resources.
+* Teamwork, Efficiency, Performance and Enterprise editions, existing installations: after the update, stop Bonita, run
+`setup pull`, add the lines below to
+`platform_conf/current/tenants/<TENANT_ID>/tenant_portal/dynamic-permissions-checks-custom.properties`, run
+`setup push`, then start Bonita (every node of a cluster). Other editions and new installations: nothing to do.
++
+[source,properties]
+----
+GET|bpm/archivedCaseVariable=[profile|Administrator, check|org.bonitasoft.permissions.CaseVariablePermissionRule]
+GET|bpm/activityVariable=[profile|Administrator, check|org.bonitasoft.permissions.ActivityVariablePermissionRule]
+GET|bpm/archivedActivityVariable=[profile|Administrator, check|org.bonitasoft.permissions.ActivityVariablePermissionRule]
+----
+
 === Fixes in Bonita 2024.3-u13 (2026-11-27)
 
 * BPA-1056 - TokenValidatorFilter copies each multipart body it checks to a temporary file, and only FileUploadServlet deletes it
