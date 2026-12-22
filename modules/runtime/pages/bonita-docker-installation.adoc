@@ -163,9 +163,9 @@ MySQL::
 [source,shell]
 ----
 docker run -d --name bonita-mysql \
-  -e MYSQL_ROOT_PASSWORD=<root password> \
-  -e BONITA_DB_PASSWORD=<bonita user password> \
-  -e BUSINESS_DATA_DB_PASSWORD=<business_data user password> \
+  -e 'MYSQL_ROOT_PASSWORD=<root password>' \
+  -e 'BONITA_DB_PASSWORD=<bonita user password>' \
+  -e 'BUSINESS_DATA_DB_PASSWORD=<business_data user password>' \
   -p 127.0.0.1:3306:3306 \
   bonitasoft/bonita-mysql:8.0.46
 ----
@@ -177,9 +177,9 @@ SQL Server::
 [source,shell]
 ----
 docker run -d --name bonita-sqlserver \
-  -e MSSQL_SA_PASSWORD=<sa password> \
-  -e BONITA_DB_PASSWORD=<bonita user password> \
-  -e BUSINESS_DATA_DB_PASSWORD=<business_data user password> \
+  -e 'MSSQL_SA_PASSWORD=<sa password>' \
+  -e 'BONITA_DB_PASSWORD=<bonita user password>' \
+  -e 'BUSINESS_DATA_DB_PASSWORD=<business_data user password>' \
   -p 127.0.0.1:1433:1433 \
   bonitasoft/bonita-sqlserver:2022-CU28
 ----
@@ -187,6 +187,8 @@ docker run -d --name bonita-sqlserver \
 ====
 
 `BONITA_DB_PASSWORD` and `BUSINESS_DATA_DB_PASSWORD` set the passwords of the `bonita` and `business_data` database users: give the same values to the Bonita container as `DB_PASS` and `BIZ_DB_PASS`. The images support them from `bonitasoft/bonita-postgres:16.16`, `bonitasoft/bonita-mysql:8.0.46` and `bonitasoft/bonita-sqlserver:2022-CU28`; earlier images always use the password `bpm`. The SQL Server `sa` password needs at least 8 characters, from three of: uppercase letters, lowercase letters, digits and symbols.
+
+Use only letters, digits, `-` and `_` in the passwords given to the Bonita container: other characters, such as `/`, `&` or `\`, can prevent it from starting or change the password it uses.
 
 The database port is published on `127.0.0.1` only: the database is reachable from this host, for example by the Setup Tool, but not from other machines.
 
@@ -254,6 +256,8 @@ BONITA_RUNTIME_ADMIN_PASSWORD=<runtime administrator password>
 PLATFORM_PASSWORD=<platform administrator password>
 ----
 
+Use only letters, digits, `-` and `_` in these passwords: other characters, such as `/`, `&`, `\` or `$`, can prevent Bonita from starting or change the password it uses.
+
 With MySQL, set `MYSQL_ROOT_PASSWORD` instead of `POSTGRES_PASSWORD`, and with SQL Server, `MSSQL_SA_PASSWORD`. `BONITA_RUNTIME_ADMIN_PASSWORD` and `PLATFORM_PASSWORD` are described in <<start-bonita-custom-credentials, Start Bonita with custom security credentials>>.
 
 If you already started an earlier version of these examples from the same folder, the database passwords are not changed by setting the environment variables: Compose reuses the existing database.
@@ -266,6 +270,13 @@ Then run the command:
 ----
 docker compose up -d
 ----
+
+If you kept an existing database, `PLATFORM_PASSWORD` is not applied: the platform administrator keeps its previous password, `platform` by default. Change it with the xref:runtime:bonita-platform-setup.adoc#update_platform_conf[Setup Tool]:
+
+. Retrieve the current configuration: `docker compose exec bonita /opt/bonita/setup/setup.sh pull`
+. In the container, set `platformAdminPassword` in `/opt/bonita/setup/platform_conf/current/platform_engine/bonita-platform-community-custom.properties`
+. Update the configuration: `docker compose exec bonita /opt/bonita/setup/setup.sh push`
+. Restart Bonita: `docker compose restart bonita`
 
 Run the command below to view and follow log output from containers:
 
