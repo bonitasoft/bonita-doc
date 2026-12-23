@@ -1,11 +1,16 @@
-# Example on how to use SQL Server (latest available version) with a Subscription edition of Bonita
+# Example on how to use SQL Server 2022 with a Subscription edition of Bonita
+# Set the passwords used below in your environment or in a .env file next to this file: Compose refuses to start without them
 services:
   bonita-db:
-    image: bonitasoft/bonita-sqlserver:latest
+    image: bonitasoft/bonita-sqlserver:2022-CU28
     ports:
-      - "1433:1433"
+      # published on this host only, for the Setup Tool: remove the ports entry if you do not need it
+      - "127.0.0.1:1433:1433"
     environment:
-      MSSQL_SA_PASSWORD: Change-Me-123
+      # at least 8 characters, from three of: uppercase letters, lowercase letters, digits and symbols
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD}
+      BONITA_DB_PASSWORD: ${BONITA_DB_PASSWORD:?set BONITA_DB_PASSWORD}
+      BUSINESS_DATA_DB_PASSWORD: ${BUSINESS_DATA_DB_PASSWORD:?set BUSINESS_DATA_DB_PASSWORD}
     restart: always
 
   # In case you have built an Application, use instead as example:
@@ -27,10 +32,12 @@ services:
       - DB_PORT=1433
       - DB_NAME=bonita
       - DB_USER=bonita
-      - DB_PASS=bpm
+      - DB_PASS=${BONITA_DB_PASSWORD:?set BONITA_DB_PASSWORD}
       - BIZ_DB_NAME=business_data
       - BIZ_DB_USER=business_data
-      - BIZ_DB_PASS=bpm
+      - BIZ_DB_PASS=${BUSINESS_DATA_DB_PASSWORD:?set BUSINESS_DATA_DB_PASSWORD}
+      - BONITA_RUNTIME_ADMIN_PASSWORD=${BONITA_RUNTIME_ADMIN_PASSWORD:?set BONITA_RUNTIME_ADMIN_PASSWORD}
+      - PLATFORM_PASSWORD=${PLATFORM_PASSWORD:?set PLATFORM_PASSWORD}
     restart: on-failure:2
     depends_on:
       bonita-db:
