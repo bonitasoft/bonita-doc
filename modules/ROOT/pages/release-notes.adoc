@@ -82,6 +82,34 @@ Note that this new API is now also available in the Community edition and provid
 
 == Bug fixes
 
+=== Fixes in Bonita 2024.3-u15 (TBD)
+
+==== Maximum size of the requests
+
+* Two new properties of `security-config.properties` set the maximum size, in MB, of the requests sent to Bonita:
+** `security.request.body.max.size`: `10` by default, for the REST API and the xref:api:rest-api-extensions.adoc[REST API
+extensions], whatever the content type (JSON, XML, PDF, etc.).
+** `security.request.form.max.size`: `5` by default, for the forms (`application/x-www-form-urlencoded`).
+* These properties do not apply to the file uploads (`multipart/form-data`).
+* The answer to a larger request is a 413 status, and the server log names the property to change.
+* Before updating, check the pages and the external systems that send large contents to the REST API or to your REST API
+extensions. A file encoded in base64 in a JSON body takes a third more space: with the default value, the file can be up
+to about 7.5 MB. For larger files, use a file upload or change the property.
+* To change the values on an existing installation, use the xref:runtime:bonita-platform-setup.adoc[platform setup tool]:
+run `setup pull`, add the lines below with your values to
+`platform_conf/current/platform_portal/security-config.properties`, run `setup push`, then restart Bonita (every node of a
+cluster). Without these lines, the default values apply.
++
+[source,properties]
+----
+security.request.body.max.size 10
+security.request.form.max.size 5
+----
+* Java applications connected to the engine over HTTP: the `maxPostSize` attribute of the HTTP connector is now set to
+200 MB in the `server.xml` file of the Tomcat bundle and of the Docker image. It applies to the parameters of a call,
+with the files they contain (`FileInputValue`, `DocumentValue`). Change it if your applications send larger files this
+way. If you use your own `server.xml` file, your value is kept.
+
 === Fixes in Bonita 2024.3-u14 (2026-12-18)
 
 * BPA-1068 - OIDC filter: a REST call carrying user B's bearer and user A's session cookie runs as A, the bearer never read
