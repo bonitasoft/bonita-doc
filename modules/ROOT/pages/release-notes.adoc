@@ -246,6 +246,10 @@ xref:runtime:install-a-bonita-bpm-cluster.adoc#hazelcast-client-protocol[Allow c
 * CVE-800: hazelcast - Arbitrary file read vulnerability (public GHSA-6hfv-j8jg-ggpx)
 * CVE-801: owasp-java-html-sanitizer - Denial of service via deeply nested CSS functions in style attributes (public GHSA-x6fc-6qh4-g3wr)
 * CVE-802: owasp-java-html-sanitizer - Denial of service via a tag with many repeated allowed attributes (public GHSA-47x2-9gq9-jg3m)
+* CVE-733: openjdk - Java SE JSSE still trusts eight compromised eMudhra intermediate CA certificates (public CVE-2026-91403)
+* CVE-768: tomcat-embed-core - Incomplete cleanup vulnerability in Apache Tomcat could cause TLS 1.3 connections to fail intermitte (public CVE-2026-93446)
+* CVE-811: Missing access control on /portal/formsDocumentImage +
+_We would like to thank Santosh Kumar Puppala for reporting this issue to us._
 
 === Fixes in Bonita 2024.3-u11 (2026-09-23)
 
