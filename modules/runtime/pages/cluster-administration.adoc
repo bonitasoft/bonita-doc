@@ -1,6 +1,6 @@
 = Cluster administration
 :page-aliases: ROOT:cluster-administration.adoc
-:description: [NOTE]
+:description: Discover how to administer, monitor and manage a Bonita cluster.
 
 [NOTE]
 ====
@@ -27,6 +27,10 @@ The process must be started on one node. Subsequently, instances can be created 
 This means that all nodes have the possibility of running instances of tasks of all processes.
 
 You can also xref:ROOT:manage-a-process.adoc[deploy a process using the API], exactly as you would in a standalone system.
+
+== Updating a cluster
+
+To update the cluster to another maintenance version of the same Bonita version, one node at a time without stopping it when the two versions are compatible, see xref:cluster-rolling-update.adoc[Rolling update].
 
 == Managing your organization in a cluster
 

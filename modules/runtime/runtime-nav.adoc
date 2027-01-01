@@ -58,6 +58,7 @@
   *** Bonita in a cluster
    **** xref:overview-of-bonita-bpm-in-a-cluster.adoc[Overview]
    **** xref:install-a-bonita-bpm-cluster.adoc[Install a Bonita cluster]  
+   **** xref:cluster-rolling-update.adoc[Rolling update]
   *** Specific installations
    **** xref:custom-deployment.adoc[In a custom Tomcat]
     ***** xref:convert-wildfly-into-tomcat.adoc[Convert a WildFly bundle into a Tomcat]

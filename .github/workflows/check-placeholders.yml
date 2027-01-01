@@ -1,0 +1,38 @@
+name: Check placeholders
+
+on:
+  pull_request:
+    paths:
+      - 'modules/**'
+      - 'antora.yml'
+      - '.github/workflows/check-placeholders.yml'
+      - '.github/scripts/check-placeholders.js'
+  push:
+    branches:
+      - '202[0-9].[0-9]' # generic pattern for release branches like 2024.1, 2025.2, etc.
+    paths:
+      - 'modules/**'
+      - 'antora.yml'
+      - '.github/workflows/check-placeholders.yml'
+      - '.github/scripts/check-placeholders.js'
+
+jobs:
+  set-me:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Asciidoctor.js
+        run: npm install --no-save --no-package-lock --ignore-scripts @asciidoctor/core@3.0.4 js-yaml@4.3.3
+      # On a push, it flags the page after the fact: it does not prevent publication.
+      - name: Check that no page renders SET-ME or an empty value
+        run: node .github/scripts/check-placeholders.js
+      - name: Self-test, a version without its ifeval block must fail
+        run: |
+          if BONITA_VERSION=2099.9 node .github/scripts/check-placeholders.js; then
+            echo "::error::The check passed for a version without its ifeval block"
+            exit 1
+          fi

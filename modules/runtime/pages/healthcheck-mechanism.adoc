@@ -21,6 +21,7 @@ A call to the URL will typically return the following information in JSON format
 
 The most common "unhealthy" state will be that the `/healthz` URL is not accessible.
 
+[#security]
 == Security
 
 The `/healthz` endpoint is protected by a username/password authentication. The default values are username `monitoring` and password `mon1tor1ng_adm1n`.

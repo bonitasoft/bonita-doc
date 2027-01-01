@@ -17,7 +17,8 @@ You must also ensure that the prerequisite infrastructure is highly available.
 
 See also: +
 xref:ROOT:install-a-bonita-bpm-cluster.adoc[Install a Bonita cluster] +
-xref:ROOT:cluster-administration.adoc[Cluster administration]
+xref:ROOT:cluster-administration.adoc[Cluster administration] +
+xref:cluster-rolling-update.adoc[Rolling update of a Bonita cluster]
 
 == Introduction
 
@@ -88,7 +89,7 @@ Even if your process users do not use Bonita Applications, it is still present i
 
 The nodes must all be in the same datacenter, to keep latency of updates to shared information to an acceptable level.
 
-All nodes must run the same exact version of the Bonita Runtime. e.g. a `{javadocVersion}.2` will not be able to connect to a cluster of Bonita Runtime in `{javadocVersion}.1`.
+All nodes must run the same Bonita Runtime version (for example {bonitaVersion}). Two maintenance versions of this version can run together only when they are compatible, for example during a rolling update: see xref:cluster-rolling-update.adoc[Rolling update].
 
 
 [NOTE]
@@ -128,16 +129,20 @@ There are some drawbacks to the basic Bonita in a cluster configuration, but the
 [WARNING]
 ====
 
-All nodes of the cluster must use the *exact* same version. It will not be possible to start a node on an existing cluster having a different version.
+A node does not start in a cluster whose nodes run a version it is not compatible with. Unless their versions are maintenance versions of the same Bonita version, each compatible with every other (see xref:cluster-rolling-update.adoc[Rolling update]), all nodes of the cluster must use the *exact* same version.
 ====
 
-Since all nodes must use the exact same version of the Bonita Runtime, the cluster must be shut down entirely to be able to change the version.
+When you only update to a maintenance version of the same release, you do not need to migrate the database, only to update the bundle or Docker container. You can then either:
 
-When only upgrade to a maintenance version of the same release you will not need to migrate the database but only upgrade the bundle or docker container:
+* update the nodes one at a time, without stopping the cluster, when the two versions are compatible: see xref:cluster-rolling-update.adoc[Rolling update];
+* or stop all the nodes, then start them with the new version (a _Recreate_), as described below.
 
-* Configure new bundles or docker container with the newer maintenance version
-* Stop all nodes having the previous version
-* Start nodes with the newer version one by one
+[#recreate]
+To update the cluster with a Recreate:
+
+* Configure the bundles or Docker containers with the target maintenance version
+* Stop all the nodes
+* Start the nodes with the target version one by one
 
 
-When migration to a different release of the Bonita Runtime, the database also needs to be migrated. See xref:version-update:update-with-migration-tool.adoc[here]
+When you update to a different release of the Bonita Runtime, stop all the nodes: the database also needs to be migrated. See xref:version-update:update-with-migration-tool.adoc[here]
