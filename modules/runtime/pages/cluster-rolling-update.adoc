@@ -110,7 +110,7 @@ During a rolling update, and after a rolling rollback, HTTP sessions stay shared
 A user keeps their session when the load balancer sends their requests to a node of the other version.
 The load balancer does not need any session affinity (sticky sessions).
 
-Maintenance versions that can run together, according to <<rolling-update-rule,the rule above>>, can read the sessions written by each other.
+The cluster compatibility lower bound also covers the HTTP sessions: when a maintenance version stores in a session something that earlier versions cannot read, for example after a security fix, its lower bound is raised and the update to it needs a xref:overview-of-bonita-bpm-in-a-cluster.adoc#recreate[Recreate].
 
 As when a node fails, a request that is still in progress on the node you stop is lost, and the user has to submit it again.
 
