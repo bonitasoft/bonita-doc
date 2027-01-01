@@ -300,9 +300,9 @@ To update this layout to another maintenance version of the same Bonita version,
 . Run `docker compose up -d --scale bonita=<num> --no-recreate`.
 
 A plain `docker compose up -d` scales the service back to one container.
-Do not use `--no-recreate` alone after an image change: it keeps the existing containers on their image. From the first maintenance version with the cluster version check (see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-rule[Which versions can run together]), the version check of each added container decides whether it joins, and an incompatible one is refused and stops (see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-version-check[Version check mode]); on an earlier version, the cluster runs mixed versions.
+Do not use `--no-recreate` alone after an image change: it keeps the existing containers on their image. From the first maintenance version with the cluster version check (see xref:cluster-rolling-update.adoc#rolling-update-rule[Which versions can run together]), the version check of each added container decides whether it joins, and an incompatible one is refused and stops (see xref:cluster-rolling-update.adoc#rolling-update-version-check[Version check mode]); on an earlier version, an added container whose version differs from the running ones is refused (the previous check requires the same version).
 
-For a rolling update, run one container per node: see <<cluster-mode,CLUSTER_MODE>> and xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
+For a rolling update, run one container per node: see <<cluster-mode,CLUSTER_MODE>> and xref:cluster-rolling-update.adoc[Rolling update].
 ====
 
 ==== Database as an installed service
@@ -612,10 +612,10 @@ When set to true, the application exit right after the initialization/update pha
 
 This environment variable activates the xref:overview-of-bonita-bpm-in-a-cluster.adoc[Cluster mode] on Bonita, allowing to start several nodes that will join the cluster.
 
-In cluster mode, run each node as its own container, or use an orchestrator that updates one replica at a time and waits until the new node has started and receives requests before the next one (for example with a readiness check on the xref:healthcheck-mechanism.adoc#api-health-endpoints[API health endpoints], with the monitoring credentials), with the `{bonitaVersion}-uX` tag of a maintenance version.
-You can then change the tag of the nodes one at a time, without stopping the cluster, when the two maintenance versions are compatible (the `Rolling update` line of the target version's release notes says `yes` from your version or an earlier one): see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update[Rolling update].
+In cluster mode, run each node as its own container, or use an orchestrator that updates one replica at a time and waits until the new node has started and receives requests before the next one (for example with a readiness check on the xref:healthcheck-mechanism.adoc#api-health-endpoints[API health endpoints], with the monitoring credentials: change their default values and keep them in a secret of the orchestrator rather than in its manifest, see xref:healthcheck-mechanism.adoc#security[Security]), with the `{bonitaVersion}-uX` tag of a maintenance version.
+You can then change the tag of the nodes one at a time, without stopping the cluster, when the two maintenance versions are compatible: see xref:cluster-rolling-update.adoc[Rolling update].
 A single scaled Compose service, as in the cluster mode example above, cannot apply an image change one node at a time: see <<compose-cluster-image-change,the note of that example>>.
-The environment variable `BONITA_PLATFORM_CLUSTER_VERSIONCHECK` sets which versions a starting node accepts in the cluster: see xref:overview-of-bonita-bpm-in-a-cluster.adoc#rolling-update-version-check[Version check mode].
+The environment variable `BONITA_PLATFORM_CLUSTER_VERSIONCHECK` sets which versions a starting node accepts in the cluster: see xref:cluster-rolling-update.adoc#rolling-update-version-check[Version check mode].
 
 
 === PRO_GRADE (Subscription editions only)
